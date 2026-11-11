@@ -5,29 +5,28 @@ import { site } from '../data/site';
 
 <Base
   titre={`Mentions légales | ${site.nom}`}
-  description="Mentions légales du site glow."
+  description={`Mentions légales du site ${site.nom}.`}
   noindex
 >
-  <section class="section">
-    <div class="contenu">
-      <h1>Mentions légales</h1>
+  <div class="shell texte">
+    <div class="eyebrow">INFORMATIONS</div>
+    <h1>Mentions légales</h1>
 
-      <h2>Éditeur du site</h2>
-      <p>
-        {site.legal.raisonSociale || 'À COMPLÉTER'} — {site.legal.formeJuridique || 'À COMPLÉTER'}<br />
-        SIRET : {site.legal.siret || 'À COMPLÉTER'}<br />
-        Directeur de la publication : {site.legal.directeurPublication || 'À COMPLÉTER'}<br />
-        Contact : <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
-      </p>
+    <h2>Éditeur du site</h2>
+    <p>
+      {site.legal.raisonSociale || 'À COMPLÉTER'} — {site.legal.formeJuridique || 'À COMPLÉTER'}<br />
+      SIRET : {site.legal.siret || 'À COMPLÉTER'}<br />
+      Directeur de la publication : {site.legal.directeurPublication || 'À COMPLÉTER'}<br />
+      Contact : <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
+    </p>
 
-      <h2>Hébergement</h2>
-      <p>{site.legal.hebergeur || 'À COMPLÉTER'}</p>
+    <h2>Hébergement</h2>
+    <p>{site.legal.hebergeur || 'À COMPLÉTER'}</p>
 
-      <h2>Données personnelles</h2>
-      <p>
-        Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Les
-        messages envoyés par e-mail ne servent qu'à répondre à votre demande.
-      </p>
-    </div>
-  </section>
+    <h2>Données personnelles</h2>
+    <p>
+      Ce site ne dépose aucun cookie et ne collecte aucune donnée personnelle. Les
+      messages envoyés par e-mail ne servent qu'à répondre à votre demande.
+    </p>
+  </div>
 </Base>

@@ -4,12 +4,10 @@ import { site } from '../data/site';
 ---
 
 <Base titre={`Page introuvable | ${site.nom}`} description="Cette page n'existe pas." noindex>
-  <section class="section">
-    <div class="contenu">
-      <p class="surtitre">Erreur 404</p>
-      <h1>Cette page n'existe pas</h1>
-      <p class="chapeau">Elle a peut-être changé d'adresse.</p>
-      <p><a class="bouton" href="/">Retour à l'accueil</a></p>
-    </div>
-  </section>
+  <div class="shell texte">
+    <div class="eyebrow">ERREUR 404</div>
+    <h1>Cette page n'existe pas</h1>
+    <p>Elle a peut-être changé d'adresse.</p>
+    <p style="margin-top:35px"><a class="btn" href="/">Retour à l'accueil <span>↗</span></a></p>
+  </div>
 </Base>

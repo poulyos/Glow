@@ -9,12 +9,12 @@ export const site = {
   nom: 'glow',
   baseline: 'share. create. inspire',
 
-  /** Chemin du logo exporté depuis Canva (SVG de préférence). null = logotype texte provisoire. */
+  /** Chemin du logo exporté depuis Canva (SVG de préférence). null = logotype script provisoire. */
   logo: null as string | null,
 
   /** Phrase de positionnement, reprise en meta description de l'accueil. */
   accroche:
-    'Un lieu partagé pour créer, travailler et se retrouver à Bordeaux.', // À COMPLÉTER
+    'Un lieu partagé et créatif à Bordeaux, pour travailler, créer, produire et se rencontrer.', // À COMPLÉTER
 
   ouverture: 'mi-avril 2027',
 
@@ -24,10 +24,10 @@ export const site = {
    * il ne sonnera jamais chez personne.
    */
   contact: {
-    email: 'contact@glow-bordeaux.fr', // À COMPLÉTER
-    telephone: '+33 5 36 49 00 00', // À COMPLÉTER
+    email: 'bonjour@glow-bordeaux.fr', // À COMPLÉTER
+    telephone: '+33 5 36 49 00 00', // À COMPLÉTER — pas encore affiché, sert aux données structurées
     telephoneAffiche: '05 36 49 00 00', // À COMPLÉTER
-    instagram: 'https://www.instagram.com/glow.bordeaux/', // À COMPLÉTER
+    instagram: 'https://instagram.com/', // À COMPLÉTER
   },
 
   adresse: {
@@ -41,7 +41,7 @@ export const site = {
   zone: {
     /** Communes citées sur le site et déclarées à Google. À ajuster selon l'adresse exacte. */
     communes: ['Bordeaux', 'Mérignac', 'Pessac', 'Talence', 'Bègles', 'Le Bouscat'], // À COMPLÉTER
-    /** Formulation large, employée dans les titres : « ... et dans toute {large} ». */
+    /** Formulation large, employée dans les titres. */
     large: 'la métropole bordelaise',
     /** Département et région, pour les données structurées. */
     administratif: ['Gironde', 'Nouvelle-Aquitaine'],
@@ -59,63 +59,80 @@ export const site = {
 
 export interface Espace {
   slug: string;
+  /** Numéro affiché sur la carte et dans le surtitre de la page. */
+  numero: string;
   nom: string;
-  /** Une phrase : sert de résumé sur la grille et de meta description de la page. */
+  /** Une ligne, sur la carte de l'accueil. */
   resume: string;
+  /** Une phrase, en tête de la page dédiée : sert aussi de meta description. */
+  intro: string;
   /** Paragraphes de la page dédiée. */
   description: string[];
   capacite: string;
   surface: string;
   /** Usages concrets : ce sont eux qui captent les recherches longue traîne. */
   usages: string[];
-  /** Couleur de la charte utilisée en accent sur la carte et l'en-tête de page. */
-  accent: 'jaune' | 'terracotta' | 'bleu' | 'olive';
+  /** Les deux lignes inscrites dans l'aplat de la carte. */
+  motVisuel: [string, string];
+  /** Couleur du filet de la carte. */
+  accent: 'bleu' | 'terra' | 'olive';
+  /** Couleur de l'aplat qui tient la place de la photo. */
+  visuel: 'bleu' | 'terra' | 'jaune';
 }
 
 /**
  * Un espace = une page = une cible de référencement.
  * Liste provisoire tant que les espaces réels de glow ne sont pas arrêtés :
  * ajouter, renommer ou supprimer une entrée met à jour la grille d'accueil,
- * la page /espaces, la page dédiée et le sitemap.
+ * la page dédiée et le sitemap.
  */
 export const espaces: Espace[] = [
   {
     slug: 'studio',
+    numero: '01',
     nom: 'Le studio',
-    resume:
-      'Un studio lumineux à louer à l’heure ou à la journée pour vos prises de vue et vos tournages.',
+    resume: 'Pour capturer, raconter et produire.',
+    intro: 'Un espace équipé pour vos séances photo, tournages et productions créatives.',
     description: [
-      'À COMPLÉTER : présentation du studio, lumière, équipement disponible, accès.',
+      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
     ],
-    capacite: 'À COMPLÉTER',
-    surface: 'À COMPLÉTER',
-    usages: ['Shooting photo', 'Tournage', 'Création de contenu'],
-    accent: 'jaune',
+    capacite: 'À préciser',
+    surface: 'À préciser',
+    usages: ['Photo', 'Vidéo'],
+    motVisuel: ['IMAGE', '& SON'],
+    accent: 'bleu',
+    visuel: 'bleu',
   },
   {
     slug: 'atelier',
+    numero: '02',
     nom: 'L’atelier',
-    resume:
-      'Un espace de travail partagé pour les ateliers créatifs, les formations et les workshops.',
+    resume: 'Pour concevoir, fabriquer, expérimenter.',
+    intro: 'Un espace modulable pour créer, fabriquer, prototyper et expérimenter.',
     description: [
-      'À COMPLÉTER : présentation de l’atelier, mobilier, configurations possibles.',
+      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
     ],
-    capacite: 'À COMPLÉTER',
-    surface: 'À COMPLÉTER',
-    usages: ['Atelier créatif', 'Formation', 'Workshop'],
-    accent: 'terracotta',
+    capacite: 'À préciser',
+    surface: 'À préciser',
+    usages: ['Création', 'Prototype'],
+    motVisuel: ['IDEAS', 'IN MOTION'],
+    accent: 'terra',
+    visuel: 'terra',
   },
   {
     slug: 'salle-de-reunion',
+    numero: '03',
     nom: 'La salle de réunion',
-    resume:
-      'Une salle de réunion à louer à l’heure ou à la demi-journée, à deux pas du centre.',
+    resume: 'Pour réunir les idées et les équipes.',
+    intro: 'Un espace confortable pour vos réunions, ateliers et présentations.',
     description: [
-      'À COMPLÉTER : présentation de la salle, équipement, capacité, options.',
+      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
     ],
-    capacite: 'À COMPLÉTER',
-    surface: 'À COMPLÉTER',
-    usages: ['Réunion', 'Entretien', 'Présentation client'],
-    accent: 'bleu',
+    capacite: 'À préciser',
+    surface: 'À préciser',
+    usages: ['Réunion', 'Atelier'],
+    motVisuel: ['LET’S', 'MEET'],
+    accent: 'olive',
+    visuel: 'jaune',
   },
 ];

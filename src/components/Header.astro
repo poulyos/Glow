@@ -1,75 +1,35 @@
 ---
 import Logo from './Logo.astro';
-import { cheminPublic } from '../utils/chemin';
-
-interface Props {
-  accueil?: boolean;
-}
-
-const { accueil = false } = Astro.props;
-const chemin = cheminPublic(Astro.url.pathname);
-
-const liens = [
-  { href: '/espaces', libelle: 'Les espaces' },
-  { href: '/a-propos', libelle: 'Le lieu' },
-  { href: '/contact', libelle: 'Contact' },
-];
 ---
 
-<header class="entete">
-  <div class="contenu entete__barre">
-    <Logo accueil={accueil} />
-    <nav aria-label="Navigation principale">
-      <ul>
-        {
-          liens.map(({ href, libelle }) => (
-            <li>
-              <a href={href} aria-current={chemin.startsWith(href) ? 'page' : undefined}>
-                {libelle}
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </nav>
-  </div>
+<header class="site-header">
+  <Logo />
+  <nav class="main-nav" id="nav" aria-label="Navigation principale">
+    <a href="/#spaces">Les espaces</a>
+    <a href="/#place">Le lieu</a>
+    <a href="/#contact">Contact <span class="arrow">↗</span></a>
+  </nav>
+  <button class="menu-btn" aria-label="Afficher le menu" aria-expanded="false">
+    <span></span>
+    <span></span>
+  </button>
 </header>
 
-<style>
-  .entete {
-    border-bottom: 1px solid var(--filet);
-  }
+<script>
+  const bouton = document.querySelector('.menu-btn');
+  const nav = document.querySelector('.main-nav');
 
-  .entete__barre {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.25rem;
-  }
+  if (bouton && nav) {
+    bouton.addEventListener('click', () => {
+      const ouvert = nav.classList.toggle('open');
+      bouton.setAttribute('aria-expanded', String(ouvert));
+    });
 
-  ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: clamp(1rem, 3vw, 2.5rem);
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    nav.querySelectorAll('a').forEach((lien) =>
+      lien.addEventListener('click', () => {
+        nav.classList.remove('open');
+        bouton.setAttribute('aria-expanded', 'false');
+      })
+    );
   }
-
-  a {
-    font-family: var(--mono);
-    font-size: 0.8125rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    text-decoration: none;
-    padding-block: 0.25rem;
-    border-bottom: 1px solid transparent;
-  }
-
-  a:hover,
-  a[aria-current='page'] {
-    border-bottom-color: currentColor;
-  }
-</style>
+</script>

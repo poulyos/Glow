@@ -40,12 +40,27 @@ grep -rn "À COMPLÉTER" src/
 | Bleu | `#9BC0C9` | aplats, accents |
 | Olive | `#707000` | surtitres, couleur secondaire |
 
-Typographies : **Poppins** (titres et texte courant) et **Space Mono** (surtitres,
-baseline) — équivalent web d'Andale Mono, non licenciable pour le web.
-Les deux polices sont auto-hébergées via `@fontsource` : aucun appel à Google au
-chargement (performance + RGPD). **Montella Craken** n'est utilisée que pour le
-logotype, à intégrer en SVG dans `public/brand/` puis à déclarer dans
-`site.logo` (`src/data/site.ts`).
+Typographies : **Poppins** (titres et texte courant) et **DM Mono** (surtitres,
+baseline, étiquettes) — équivalent web d'Andale Mono, qui n'est pas licenciable
+pour le web. Les deux polices sont auto-hébergées via `@fontsource`, en sous-jeu
+latin uniquement : aucun appel à Google au chargement (performance + RGPD).
+
+Le logotype s'affiche pour l'instant dans une script système (Brush Script MT),
+en attendant l'export Canva du logo **Montella Craken** : déposer le SVG dans
+`public/brand/` et renseigner `site.logo` dans `src/data/site.ts` suffit à le
+substituer partout (en-tête et pied de page).
+
+## Pages
+
+| URL | Contenu |
+| --- | --- |
+| `/` | hero, manifeste, les trois espaces, le lieu, contact |
+| `/espaces/<slug>` | une page par espace, générée depuis `espaces` dans `src/data/site.ts` |
+| `/mentions-legales` | page légale, en `noindex` et hors sitemap |
+| `/404` | page d'erreur |
+
+La navigation pointe vers les ancres de l'accueil (`/#spaces`, `/#place`,
+`/#contact`) ; les pages d'espace sont les cibles de référencement.
 
 ## Déploiement (VPS)
 

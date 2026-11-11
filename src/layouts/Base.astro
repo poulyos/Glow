@@ -1,7 +1,9 @@
 ---
-import '@fontsource/poppins/300.css';
-import '@fontsource/poppins/400.css';
-import '@fontsource/space-mono/400.css';
+import '@fontsource/poppins/latin-300.css';
+import '@fontsource/poppins/latin-300-italic.css';
+import '@fontsource/poppins/latin-400.css';
+import '@fontsource/poppins/latin-500.css';
+import '@fontsource/dm-mono/latin-400.css';
 import '../styles/global.css';
 
 import BaseHead from '../components/BaseHead.astro';
@@ -11,11 +13,10 @@ import Footer from '../components/Footer.astro';
 interface Props {
   titre: string;
   description: string;
-  accueil?: boolean;
   noindex?: boolean;
 }
 
-const { titre, description, accueil = false, noindex = false } = Astro.props;
+const { titre, description, noindex = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -25,26 +26,10 @@ const { titre, description, accueil = false, noindex = false } = Astro.props;
   </head>
   <body>
     <a class="evitement" href="#contenu">Aller au contenu</a>
-    <Header accueil={accueil} />
+    <Header />
     <main id="contenu">
       <slot />
     </main>
     <Footer />
-
-    <style>
-      .evitement {
-        position: absolute;
-        left: -9999px;
-      }
-
-      .evitement:focus {
-        left: 1rem;
-        top: 1rem;
-        z-index: 10;
-        background: var(--brun);
-        color: var(--creme);
-        padding: 0.75rem 1rem;
-      }
-    </style>
   </body>
 </html>

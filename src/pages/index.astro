@@ -3,71 +3,112 @@ import Base from '../layouts/Base.astro';
 import CarteEspace from '../components/CarteEspace.astro';
 import { site, espaces } from '../data/site';
 
-const titre = `${site.nom} — espaces créatifs et salles à louer à ${site.adresse.ville}`;
-const description = `${site.accroche} Ouverture en ${site.ouverture}.`;
+const titre = `${site.nom} — un lieu pour créer ensemble à ${site.adresse.ville}`;
+const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture ${site.ouverture}.`;
 ---
 
-<Base titre={titre} description={description} accueil>
-  <section class="section hero">
-    <div class="contenu">
-      <p class="surtitre">
-        Ouverture {site.ouverture} · {site.adresse.ville}
-      </p>
-      <h1>{site.nom}</h1>
-      <p class="mono hero__baseline">{site.baseline}</p>
-      <p class="chapeau">{site.accroche}</p>
+<Base titre={titre} description={description}>
+  <section class="hero shell">
+    <div class="hero-top">
+      <span class="eyebrow"><i></i> OUVERTURE {site.ouverture.toUpperCase()}</span>
+      <span class="location">{site.adresse.ville.toUpperCase()} · FRANCE</span>
+    </div>
+
+    <div class="hero-layout">
+      <h1 class="hero-title">
+        <span class="logo-big">{site.nom}</span>
+        <span class="baseline-big">{site.baseline}</span>
+      </h1>
+      <div class="hero-intro">
+        <p>
+          Un lieu partagé pour <em>travailler, créer, produire</em> et se rencontrer.
+          Des espaces à vivre au rythme de vos projets.
+        </p>
+        <a class="btn" href="#contact">Parlons de votre projet <span>↗</span></a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="visual-color"></div>
+      <div class="visual-caption">
+        <span>UN ESPACE À IMAGINER</span>
+        <span>PHOTOGRAPHIES À VENIR ↗</span>
+      </div>
+      <div class="visual-stamp">{site.adresse.ville.toUpperCase()}<br /><b>2027</b></div>
+    </div>
+
+    <div class="hero-foot">
+      <span>01 — UN LIEU, MILLE POSSIBILITÉS</span>
+      <span>SCROLL POUR DÉCOUVRIR <b>↓</b></span>
+    </div>
+  </section>
+
+  <section class="manifesto">
+    <div class="shell manifesto-grid">
+      <div class="section-index">[ 01 — NOTRE INTENTION ]</div>
+      <h2>Un lieu pour<br /><span>faire ensemble.</span></h2>
+      <div class="manifesto-text">
+        <p>
+          {site.nom} rassemble des espaces modulables et inspirants pour donner vie à vos
+          idées, développer votre activité et faire partie d'une communauté locale et
+          créative.
+        </p>
+        <a class="underlink" href="#place">Découvrir l'esprit {site.nom} <span>↗</span></a>
+      </div>
+    </div>
+    <div class="manifesto-note">SHARE<br />CREATE<br />INSPIRE</div>
+  </section>
+
+  <section class="spaces shell" id="spaces">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">02 — LES ESPACES</div>
+        <h2>Votre projet.<br /><span>Votre espace.</span></h2>
+      </div>
       <p>
-        <a class="bouton" href="/contact">Nous contacter</a>
+        Trois espaces, trois façons de donner forme à vos idées. Et beaucoup de choses à
+        inventer.
       </p>
+    </div>
+
+    <div class="space-grid">
+      {espaces.map((espace) => <CarteEspace espace={espace} />)}
+    </div>
+
+    <div class="spaces-bottom">
+      <span>DES ESPACES À L'HEURE, À LA JOURNÉE OU EN ABONNEMENT</span>
+      <a class="underlink" href="#contact">Un besoin particulier ? <span>↗</span></a>
     </div>
   </section>
 
-  <section class="section section--jaune">
-    <div class="contenu">
-      <p class="surtitre">Le lieu</p>
-      <h2>À COMPLÉTER : la promesse du lieu en une phrase</h2>
-      <p class="chapeau">
-        À COMPLÉTER : deux ou trois phrases sur ce qu'est glow, pour qui, et ce qu'on y
-        trouve. C'est le premier paragraphe que lira Google comme un visiteur.
-      </p>
-      <p><a class="bouton" href="/a-propos">Découvrir le lieu</a></p>
+  <section class="place" id="place">
+    <div class="shell place-inner">
+      <div class="eyebrow">03 — LE LIEU</div>
+      <h2>Un nouveau<br />terrain de jeu<br /><span>à {site.adresse.ville}.</span></h2>
+      <div class="place-bottom">
+        <p>
+          Un lieu accessible, vivant et ouvert aux indépendants, créateurs, photographes,
+          petites entreprises et associations de {site.zone.large}.
+        </p>
+        <a class="btn btn-dark" href="#contact">Faire connaissance <span>↗</span></a>
+      </div>
+      <div class="place-mark" aria-hidden="true">g.</div>
     </div>
   </section>
 
-  <section class="section">
-    <div class="contenu">
-      <p class="surtitre">Les espaces</p>
-      <h2>Des espaces à louer à l'heure, à la journée ou en abonnement</h2>
-      <div class="grille">
-        {espaces.map((espace) => <CarteEspace espace={espace} />)}
+  <section class="contact-cta shell" id="contact">
+    <div class="eyebrow">04 — ON SE RENCONTRE ?</div>
+    <div class="cta-grid">
+      <h2>Une idée en tête ?<br /><span>Parlons-en.</span></h2>
+      <div>
+        <p>
+          Le lieu se prépare. En attendant l'ouverture, écrivez-nous pour suivre le projet
+          ou imaginer votre prochain rendez-vous chez {site.nom}.
+        </p>
+        <a class="btn" href={`mailto:${site.contact.email}`}>
+          {site.contact.email} <span>↗</span>
+        </a>
       </div>
     </div>
   </section>
-
-  <section class="section section--brun">
-    <div class="contenu">
-      <p class="surtitre">Zone desservie</p>
-      <h2>À {site.adresse.ville} et dans toute {site.zone.large}</h2>
-      <p>
-        glow accueille les indépendants, les créateurs et les entreprises de
-        {' '}{site.zone.communes.join(', ')} et des environs.
-      </p>
-      <p><a class="bouton" href="/contact">Venir nous voir</a></p>
-    </div>
-  </section>
 </Base>
-
-<style>
-  .hero {
-    padding-block: clamp(5rem, 12vw, 10rem);
-  }
-
-  .hero h1 {
-    margin-bottom: 0.25rem;
-  }
-
-  .hero__baseline {
-    margin-bottom: 2.5rem;
-    color: var(--texte-doux);
-  }
-</style>
