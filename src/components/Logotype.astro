@@ -1,0 +1,20 @@
+---
+// Le logotype « glow », en contours vectoriels tirés de la charte graphique.
+// Il est inséré dans la page plutôt que chargé en image : le tracé hérite ainsi
+// de la couleur du texte, donc brun sur le crème et crème sur le brun du pied de page.
+import logo from '../assets/logo-glow.svg?raw';
+
+interface Props {
+  class?: string;
+  /** true quand le logotype n'est qu'un ornement : il est alors ignoré par les lecteurs d'écran. */
+  decoratif?: boolean;
+}
+
+const { class: classe = '', decoratif = false } = Astro.props;
+---
+
+<span
+  class={`logotype ${classe}`.trim()}
+  aria-hidden={decoratif ? 'true' : undefined}
+  set:html={logo}
+/>

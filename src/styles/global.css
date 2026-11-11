@@ -19,7 +19,6 @@
   --olive: #707000;
   --line: #d9d5cc;
 
-  --script: 'Brush Script MT', 'Segoe Script', cursive;
   --mono: 'DM Mono', ui-monospace, monospace;
 }
 
@@ -95,14 +94,16 @@ img {
   line-height: 1;
 }
 
-.logo-script {
-  font-family: var(--script);
-  font-weight: 700;
-  font-style: italic;
-  font-size: 54px;
-  letter-spacing: -3px;
-  line-height: 0.8;
-  transform: rotate(-5deg);
+/* Le logotype est un SVG inséré dans la page : il prend la couleur du texte. */
+.logotype,
+.logotype svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.logo-mark {
+  width: 148px;
 }
 
 .logo-tag {
@@ -184,15 +185,7 @@ img {
 }
 
 .logo-big {
-  display: block;
-  font-family: var(--script);
-  font-weight: 700;
-  font-style: italic;
-  font-size: clamp(150px, 17vw, 230px);
-  letter-spacing: -0.08em;
-  line-height: 0.8;
-  transform: rotate(-5deg);
-  transform-origin: left center;
+  width: min(100%, 540px);
 }
 
 .baseline-big {
@@ -561,9 +554,10 @@ img {
   position: absolute;
   right: 2%;
   top: 5%;
-  font: italic 220px var(--script);
+  width: 420px;
   opacity: 0.12;
   transform: rotate(-12deg);
+  pointer-events: none;
 }
 
 /* --- Appel à contact -------------------------------------------- */
@@ -694,8 +688,8 @@ img {
   padding-bottom: 65px;
 }
 
-.logo-footer .logo-script {
-  font-size: 58px;
+.logo-footer .logo-mark {
+  width: 168px;
 }
 
 .footer-label {
@@ -763,7 +757,7 @@ img {
 @media (max-width: 620px) {
   .shell { width: calc(100% - 40px); }
   .site-header { height: 78px; padding: 0 20px; }
-  .logo-script { font-size: 42px; }
+  .logo-mark { width: 116px; }
   .logo-tag { font-size: 9px; margin-top: 8px; }
   .menu-btn {
     display: flex;
@@ -792,7 +786,7 @@ img {
   .hero { padding-top: 28px; }
   .hero-top { font-size: 9px; }
   .hero-layout { grid-template-columns: 1fr; gap: 30px; padding: 48px 0 35px; }
-  .logo-big { font-size: clamp(135px, 40vw, 190px); }
+  .logo-big { width: min(100%, 330px); }
   .baseline-big { font-size: 13px; margin: 20px 0 0 45px; }
   .hero-intro { padding-left: 20px; }
   .hero-intro p { font-size: 18px; }
@@ -824,7 +818,7 @@ img {
   .place h2 { font-size: 65px; margin: 28px 0 35px; }
   .place-bottom { align-items: flex-start; flex-direction: column; gap: 25px; }
   .place-bottom p { font-size: 17px; }
-  .place-mark { font-size: 130px; right: -5px; }
+  .place-mark { width: 230px; right: -20px; }
 
   .contact-cta { padding: 75px 0 85px; }
   .cta-grid { grid-template-columns: 1fr; gap: 25px; }

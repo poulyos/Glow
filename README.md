@@ -45,10 +45,13 @@ baseline, étiquettes) — équivalent web d'Andale Mono, qui n'est pas licencia
 pour le web. Les deux polices sont auto-hébergées via `@fontsource`, en sous-jeu
 latin uniquement : aucun appel à Google au chargement (performance + RGPD).
 
-Le logotype s'affiche pour l'instant dans une script système (Brush Script MT),
-en attendant l'export Canva du logo **Montella Craken** : déposer le SVG dans
-`public/brand/` et renseigner `site.logo` dans `src/data/site.ts` suffit à le
-substituer partout (en-tête et pied de page).
+Le logotype est vectoriel : les contours du mot ont été extraits de la police
+**Montella Cracken** embarquée dans le PDF de la charte, en conservant
+l'interlettrage d'origine. Il vit dans `src/assets/logo-glow.svg` (copie
+téléchargeable dans `public/brand/`) et est inséré dans la page par
+`Logotype.astro`, ce qui lui fait prendre la couleur du texte : brun sur le
+crème, crème sur le pied de page. Pour le remplacer, écraser le fichier de
+`src/assets/`.
 
 ## Pages
 

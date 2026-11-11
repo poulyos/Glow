@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import CarteEspace from '../components/CarteEspace.astro';
+import Logotype from '../components/Logotype.astro';
 import { site, espaces } from '../data/site';
 
 const titre = `${site.nom} — un lieu pour créer ensemble à ${site.adresse.ville}`;
@@ -16,7 +17,7 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture
 
     <div class="hero-layout">
       <h1 class="hero-title">
-        <span class="logo-big">{site.nom}</span>
+        <Logotype class="logo-big" />
         <span class="baseline-big">{site.baseline}</span>
       </h1>
       <div class="hero-intro">
@@ -92,7 +93,7 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture
         </p>
         <a class="btn btn-dark" href="#contact">Faire connaissance <span>↗</span></a>
       </div>
-      <div class="place-mark" aria-hidden="true">g.</div>
+      <Logotype class="place-mark" decoratif />
     </div>
   </section>
 

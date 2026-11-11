@@ -1,4 +1,5 @@
 ---
+import Logotype from './Logotype.astro';
 import { site } from '../data/site';
 
 interface Props {
@@ -9,15 +10,6 @@ const { class: classe = '' } = Astro.props;
 ---
 
 <a class={`logo ${classe}`.trim()} href="/" aria-label={`${site.nom}, accueil`}>
-  {
-    site.logo ? (
-      <img src={site.logo} alt={site.nom} width="140" height="70" />
-    ) : (
-      <Fragment>
-        {/* Logotype provisoire : script système, en attendant l'export Canva. */}
-        <span class="logo-script">{site.nom}</span>
-        <span class="logo-tag">{site.baseline}</span>
-      </Fragment>
-    )
-  }
+  <Logotype class="logo-mark" />
+  <span class="logo-tag">{site.baseline}</span>
 </a>

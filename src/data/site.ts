@@ -9,9 +9,6 @@ export const site = {
   nom: 'glow',
   baseline: 'share. create. inspire',
 
-  /** Chemin du logo exporté depuis Canva (SVG de préférence). null = logotype script provisoire. */
-  logo: null as string | null,
-
   /** Phrase de positionnement, reprise en meta description de l'accueil. */
   accroche:
     'Un lieu partagé et créatif à Bordeaux, pour travailler, créer, produire et se rencontrer.', // À COMPLÉTER
