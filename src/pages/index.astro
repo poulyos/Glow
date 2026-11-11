@@ -47,10 +47,10 @@ const description = `${site.accroche} Ouverture en ${site.ouverture}.`;
   <section class="section section--brun">
     <div class="contenu">
       <p class="surtitre">Zone desservie</p>
-      <h2>À {site.adresse.ville} et dans toute l'{site.zone.at(-1)}</h2>
+      <h2>À {site.adresse.ville} et dans toute {site.zone.large}</h2>
       <p>
         glow accueille les indépendants, les créateurs et les entreprises de
-        {' '}{site.zone.slice(0, -1).join(', ')} et des environs.
+        {' '}{site.zone.communes.join(', ')} et des environs.
       </p>
       <p><a class="bouton" href="/contact">Venir nous voir</a></p>
     </div>

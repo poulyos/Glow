@@ -14,26 +14,38 @@ export const site = {
 
   /** Phrase de positionnement, reprise en meta description de l'accueil. */
   accroche:
-    'Un lieu partagé pour créer, travailler et se retrouver à Strasbourg.', // À COMPLÉTER
+    'Un lieu partagé pour créer, travailler et se retrouver à Bordeaux.', // À COMPLÉTER
 
-  ouverture: 'février 2027', // À COMPLÉTER
+  ouverture: 'mi-avril 2027',
 
+  /**
+   * Coordonnées fictives en attendant les vraies.
+   * Le numéro appartient à la plage 05 36 49 réservée par l'Arcep à la fiction :
+   * il ne sonnera jamais chez personne.
+   */
   contact: {
-    email: 'contact@glow.fr', // À COMPLÉTER
-    telephone: '+33 0 00 00 00 00', // À COMPLÉTER
-    telephoneAffiche: '00 00 00 00 00', // À COMPLÉTER
-    instagram: 'https://www.instagram.com/', // À COMPLÉTER
+    email: 'contact@glow-bordeaux.fr', // À COMPLÉTER
+    telephone: '+33 5 36 49 00 00', // À COMPLÉTER
+    telephoneAffiche: '05 36 49 00 00', // À COMPLÉTER
+    instagram: 'https://www.instagram.com/glow.bordeaux/', // À COMPLÉTER
   },
 
   adresse: {
     rue: '', // À COMPLÉTER
     codePostal: '', // À COMPLÉTER
-    ville: 'Strasbourg', // À COMPLÉTER
+    ville: 'Bordeaux',
     pays: 'France',
   },
 
-  /** Communes visées par le référencement local, de la plus proche à la plus large. */
-  zone: ['Strasbourg', 'Eurométropole de Strasbourg', 'Bas-Rhin', 'Alsace'], // À COMPLÉTER
+  /** Secteur visé par le référencement local. */
+  zone: {
+    /** Communes citées sur le site et déclarées à Google. À ajuster selon l'adresse exacte. */
+    communes: ['Bordeaux', 'Mérignac', 'Pessac', 'Talence', 'Bègles', 'Le Bouscat'], // À COMPLÉTER
+    /** Formulation large, employée dans les titres : « ... et dans toute {large} ». */
+    large: 'la métropole bordelaise',
+    /** Département et région, pour les données structurées. */
+    administratif: ['Gironde', 'Nouvelle-Aquitaine'],
+  },
 
   /** Informations légales, reprises sur la page mentions légales. */
   legal: {
@@ -62,7 +74,9 @@ export interface Espace {
 
 /**
  * Un espace = une page = une cible de référencement.
- * Liste provisoire : à remplacer par les espaces réels de glow.
+ * Liste provisoire tant que les espaces réels de glow ne sont pas arrêtés :
+ * ajouter, renommer ou supprimer une entrée met à jour la grille d'accueil,
+ * la page /espaces, la page dédiée et le sitemap.
  */
 export const espaces: Espace[] = [
   {

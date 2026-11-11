@@ -24,7 +24,10 @@ const donneesStructurees = {
   url: Astro.site?.href,
   email: site.contact.email,
   telephone: site.contact.telephone,
-  areaServed: site.zone.map((nom) => ({ '@type': 'Place', name: nom })),
+  areaServed: [...site.zone.communes, ...site.zone.administratif].map((nom) => ({
+    '@type': 'Place',
+    name: nom,
+  })),
   ...(adresseComplete && {
     address: {
       '@type': 'PostalAddress',
