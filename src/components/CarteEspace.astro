@@ -1,0 +1,70 @@
+---
+import type { Espace } from '../data/site';
+
+interface Props {
+  espace: Espace;
+}
+
+const { espace } = Astro.props;
+---
+
+<article class={`carte carte--${espace.accent}`}>
+  <h3>
+    <a href={`/espaces/${espace.slug}`}>{espace.nom}</a>
+  </h3>
+  <p>{espace.resume}</p>
+  <ul class="mono carte__usages">
+    {espace.usages.map((usage) => <li>{usage}</li>)}
+  </ul>
+</article>
+
+<style>
+  .carte {
+    border-top: 3px solid var(--filet);
+    padding-top: 1.5rem;
+  }
+
+  .carte--jaune {
+    border-top-color: var(--jaune);
+  }
+
+  .carte--terracotta {
+    border-top-color: var(--terracotta);
+  }
+
+  .carte--bleu {
+    border-top-color: var(--bleu);
+  }
+
+  .carte--olive {
+    border-top-color: var(--olive);
+  }
+
+  h3 {
+    margin-bottom: 0.5rem;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+  }
+
+  .carte__usages {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .carte__usages li {
+    border: 1px solid var(--filet);
+    padding: 0.25rem 0.75rem;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+  }
+</style>

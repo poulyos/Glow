@@ -1,0 +1,95 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, espaces } from '../../data/site';
+
+export function getStaticPaths() {
+  return espaces.map((espace) => ({
+    params: { slug: espace.slug },
+    props: { espace },
+  }));
+}
+
+const { espace } = Astro.props;
+
+const titre = `${espace.nom} — ${espace.usages[0].toLowerCase()} à ${site.adresse.ville} | ${site.nom}`;
+const autres = espaces.filter((e) => e.slug !== espace.slug);
+---
+
+<Base titre={titre} description={espace.resume}>
+  <section class="section">
+    <div class="contenu">
+      <p class="surtitre">Les espaces · {site.adresse.ville}</p>
+      <h1>{espace.nom}</h1>
+      <p class="chapeau">{espace.resume}</p>
+
+      <dl class="fiche mono">
+        <div>
+          <dt>Capacité</dt>
+          <dd>{espace.capacite}</dd>
+        </div>
+        <div>
+          <dt>Surface</dt>
+          <dd>{espace.surface}</dd>
+        </div>
+        <div>
+          <dt>Usages</dt>
+          <dd>{espace.usages.join(', ')}</dd>
+        </div>
+      </dl>
+
+      {espace.description.map((paragraphe) => <p>{paragraphe}</p>)}
+
+      <p><a class="bouton" href="/contact">Demander une disponibilité</a></p>
+    </div>
+  </section>
+
+  <section class="section section--brun">
+    <div class="contenu">
+      <p class="surtitre">Les autres espaces</p>
+      <ul class="liens">
+        {
+          autres.map((e) => (
+            <li>
+              <a href={`/espaces/${e.slug}`}>{e.nom}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fiche {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    margin: 0 0 3rem;
+    padding: 1.5rem 0;
+    border-block: 1px solid var(--filet);
+  }
+
+  dt {
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    color: var(--olive);
+    margin-bottom: 0.35rem;
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1rem;
+  }
+
+  .liens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2rem;
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+  }
+</style>

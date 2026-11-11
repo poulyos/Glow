@@ -1,0 +1,75 @@
+---
+import Logo from './Logo.astro';
+import { cheminPublic } from '../utils/chemin';
+
+interface Props {
+  accueil?: boolean;
+}
+
+const { accueil = false } = Astro.props;
+const chemin = cheminPublic(Astro.url.pathname);
+
+const liens = [
+  { href: '/espaces', libelle: 'Les espaces' },
+  { href: '/a-propos', libelle: 'Le lieu' },
+  { href: '/contact', libelle: 'Contact' },
+];
+---
+
+<header class="entete">
+  <div class="contenu entete__barre">
+    <Logo accueil={accueil} />
+    <nav aria-label="Navigation principale">
+      <ul>
+        {
+          liens.map(({ href, libelle }) => (
+            <li>
+              <a href={href} aria-current={chemin.startsWith(href) ? 'page' : undefined}>
+                {libelle}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .entete {
+    border-bottom: 1px solid var(--filet);
+  }
+
+  .entete__barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1rem, 3vw, 2.5rem);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  a {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding-block: 0.25rem;
+    border-bottom: 1px solid transparent;
+  }
+
+  a:hover,
+  a[aria-current='page'] {
+    border-bottom-color: currentColor;
+  }
+</style>

@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+
+const titre = `Contact | ${site.nom} à ${site.adresse.ville}`;
+const description = `Contacter glow à ${site.adresse.ville} : adresse, téléphone, e-mail et réseaux sociaux.`;
+const adresseVisible = site.adresse.rue
+  ? `${site.adresse.rue}, ${site.adresse.codePostal} ${site.adresse.ville}`
+  : site.adresse.ville;
+---
+
+<Base titre={titre} description={description}>
+  <section class="section">
+    <div class="contenu">
+      <p class="surtitre">Contact</p>
+      <h1>Parlons de votre projet</h1>
+      <p class="chapeau">
+        À COMPLÉTER : une phrase invitant à écrire, et le délai de réponse habituel.
+      </p>
+
+      <div class="grille coordonnees">
+        <div>
+          <p class="surtitre">E-mail</p>
+          <p><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></p>
+        </div>
+        <div>
+          <p class="surtitre">Téléphone</p>
+          <p>
+            <a href={`tel:${site.contact.telephone.replace(/\s/g, '')}`}>
+              {site.contact.telephoneAffiche}
+            </a>
+          </p>
+        </div>
+        <div>
+          <p class="surtitre">Adresse</p>
+          <p>{adresseVisible}</p>
+        </div>
+        <div>
+          <p class="surtitre">Instagram</p>
+          <p>
+            <a href={site.contact.instagram} rel="me noopener" target="_blank">
+              Suivre glow
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .coordonnees {
+    margin-top: 3rem;
+  }
+</style>

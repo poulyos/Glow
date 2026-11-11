@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+
+<Base titre={`Page introuvable | ${site.nom}`} description="Cette page n'existe pas." noindex>
+  <section class="section">
+    <div class="contenu">
+      <p class="surtitre">Erreur 404</p>
+      <h1>Cette page n'existe pas</h1>
+      <p class="chapeau">Elle a peut-être changé d'adresse.</p>
+      <p><a class="bouton" href="/">Retour à l'accueil</a></p>
+    </div>
+  </section>
+</Base>

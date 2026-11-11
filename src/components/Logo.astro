@@ -1,0 +1,39 @@
+---
+import { site } from '../data/site';
+
+interface Props {
+  /** true sur l'accueil : le logo y est le titre de niveau 1 du site. */
+  accueil?: boolean;
+}
+
+const { accueil = false } = Astro.props;
+const href = accueil ? undefined : '/';
+const Element = accueil ? 'span' : 'a';
+---
+
+<Element class="logo" href={href} aria-label={`${site.nom} — ${site.baseline}`}>
+  {
+    site.logo ? (
+      <img src={site.logo} alt={site.nom} width="120" height="48" />
+    ) : (
+      <span class="logo__texte">{site.nom}</span>
+    )
+  }
+</Element>
+
+<style>
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  /* Logotype provisoire, en attendant l'export Canva du logo dessiné. */
+  .logo__texte {
+    font-size: 1.75rem;
+    font-weight: 300;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+</style>

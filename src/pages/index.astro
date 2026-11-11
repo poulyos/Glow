@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import CarteEspace from '../components/CarteEspace.astro';
+import { site, espaces } from '../data/site';
+
+const titre = `${site.nom} — espaces créatifs et salles à louer à ${site.adresse.ville}`;
+const description = `${site.accroche} Ouverture en ${site.ouverture}.`;
+---
+
+<Base titre={titre} description={description} accueil>
+  <section class="section hero">
+    <div class="contenu">
+      <p class="surtitre">
+        Ouverture {site.ouverture} · {site.adresse.ville}
+      </p>
+      <h1>{site.nom}</h1>
+      <p class="mono hero__baseline">{site.baseline}</p>
+      <p class="chapeau">{site.accroche}</p>
+      <p>
+        <a class="bouton" href="/contact">Nous contacter</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--jaune">
+    <div class="contenu">
+      <p class="surtitre">Le lieu</p>
+      <h2>À COMPLÉTER : la promesse du lieu en une phrase</h2>
+      <p class="chapeau">
+        À COMPLÉTER : deux ou trois phrases sur ce qu'est glow, pour qui, et ce qu'on y
+        trouve. C'est le premier paragraphe que lira Google comme un visiteur.
+      </p>
+      <p><a class="bouton" href="/a-propos">Découvrir le lieu</a></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="contenu">
+      <p class="surtitre">Les espaces</p>
+      <h2>Des espaces à louer à l'heure, à la journée ou en abonnement</h2>
+      <div class="grille">
+        {espaces.map((espace) => <CarteEspace espace={espace} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--brun">
+    <div class="contenu">
+      <p class="surtitre">Zone desservie</p>
+      <h2>À {site.adresse.ville} et dans toute l'{site.zone.at(-1)}</h2>
+      <p>
+        glow accueille les indépendants, les créateurs et les entreprises de
+        {' '}{site.zone.slice(0, -1).join(', ')} et des environs.
+      </p>
+      <p><a class="bouton" href="/contact">Venir nous voir</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    padding-block: clamp(5rem, 12vw, 10rem);
+  }
+
+  .hero h1 {
+    margin-bottom: 0.25rem;
+  }
+
+  .hero__baseline {
+    margin-bottom: 2.5rem;
+    color: var(--texte-doux);
+  }
+</style>

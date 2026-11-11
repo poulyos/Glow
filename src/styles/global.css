@@ -1,0 +1,205 @@
+/* ---------------------------------------------------------------
+   Charte graphique glow
+   Couleurs principales : jaune, terracotta, brun, bleu
+   Couleur secondaire  : olive
+   Titres et texte     : Poppins — Accents : Space Mono (équivalent web d'Andale Mono)
+   --------------------------------------------------------------- */
+
+:root {
+  --creme: #f2f1ed;
+  --jaune: #f9f087;
+  --terracotta: #d3885e;
+  --brun: #3f1510;
+  --bleu: #9bc0c9;
+  --olive: #707000;
+
+  /* Le brun et l'olive passent en texte sur le crème ; le terracotta et le
+     bleu sont réservés aux aplats, filets et grands titres. */
+  --texte: var(--brun);
+  --texte-doux: #6b4a44;
+  --fond: var(--creme);
+  --filet: #dedbd2;
+
+  --serif: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Space Mono', ui-monospace, 'Andale Mono', monospace;
+
+  --marge: clamp(1.25rem, 5vw, 4rem);
+  --largeur: 72rem;
+  --section: clamp(4rem, 9vw, 8rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--serif);
+  font-weight: 300;
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 300;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  margin: 0 0 0.6em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 1.6rem + 4.2vw, 5rem);
+}
+
+h2 {
+  font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3rem);
+}
+
+h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.7vw, 1.5rem);
+}
+
+p {
+  margin: 0 0 1.2em;
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.25em;
+  text-decoration-thickness: 1px;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+ul {
+  padding-left: 1.1rem;
+}
+
+/* --- Structure ------------------------------------------------- */
+
+.contenu {
+  width: min(100% - 2 * var(--marge), var(--largeur));
+  margin-inline: auto;
+}
+
+.section {
+  padding-block: var(--section);
+}
+
+.section--creme {
+  background: var(--creme);
+}
+
+.section--brun {
+  background: var(--brun);
+  color: var(--creme);
+}
+
+.section--jaune {
+  background: var(--jaune);
+  color: var(--brun);
+}
+
+.section--bleu {
+  background: var(--bleu);
+  color: var(--brun);
+}
+
+/* --- Éléments de texte ----------------------------------------- */
+
+.surtitre {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin: 0 0 1.5rem;
+  color: var(--olive);
+}
+
+.section--brun .surtitre {
+  color: var(--jaune);
+}
+
+.section--jaune .surtitre,
+.section--bleu .surtitre {
+  color: var(--brun);
+}
+
+.chapeau {
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem);
+  line-height: 1.6;
+  max-width: 48ch;
+}
+
+.mono {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+}
+
+/* --- Boutons ---------------------------------------------------- */
+
+.bouton {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  padding: 1rem 2rem;
+  border: 1px solid currentColor;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.bouton:hover,
+.bouton:focus-visible {
+  background: var(--brun);
+  color: var(--creme);
+}
+
+.section--brun .bouton:hover,
+.section--brun .bouton:focus-visible {
+  background: var(--jaune);
+  color: var(--brun);
+}
+
+:focus-visible {
+  outline: 2px solid var(--olive);
+  outline-offset: 3px;
+}
+
+/* --- Grilles ---------------------------------------------------- */
+
+.grille {
+  display: grid;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

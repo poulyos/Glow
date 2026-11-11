@@ -1,0 +1,58 @@
+---
+import { site } from '../data/site';
+import { cheminPublic } from '../utils/chemin';
+
+interface Props {
+  titre: string;
+  description: string;
+  /** true sur les pages qui ne doivent pas remonter dans les résultats de recherche. */
+  noindex?: boolean;
+}
+
+const { titre, description, noindex = false } = Astro.props;
+
+const canonical = new URL(cheminPublic(Astro.url.pathname), Astro.site).href;
+const adresseComplete = Boolean(site.adresse.rue && site.adresse.codePostal);
+
+// Données structurées : décrivent le lieu à Google (fiche locale, horaires, zone desservie).
+const donneesStructurees = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.nom,
+  slogan: site.baseline,
+  description: site.accroche,
+  url: Astro.site?.href,
+  email: site.contact.email,
+  telephone: site.contact.telephone,
+  areaServed: site.zone.map((nom) => ({ '@type': 'Place', name: nom })),
+  ...(adresseComplete && {
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: site.adresse.rue,
+      postalCode: site.adresse.codePostal,
+      addressLocality: site.adresse.ville,
+      addressCountry: 'FR',
+    },
+  }),
+};
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{titre}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_FR" />
+<meta property="og:site_name" content={site.nom} />
+<meta property="og:title" content={titre} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="sitemap" href="/sitemap-index.xml" />
+<meta name="theme-color" content="#f2f1ed" />
+
+<script type="application/ld+json" set:html={JSON.stringify(donneesStructurees)} />

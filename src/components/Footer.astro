@@ -1,0 +1,72 @@
+---
+import { site } from '../data/site';
+
+const annee = new Date().getFullYear();
+const adresseVisible = site.adresse.rue
+  ? `${site.adresse.rue}, ${site.adresse.codePostal} ${site.adresse.ville}`
+  : site.adresse.ville;
+---
+
+<footer class="pied">
+  <div class="contenu pied__grille">
+    <div>
+      <p class="pied__logo">{site.nom}</p>
+      <p class="mono">{site.baseline}</p>
+    </div>
+
+    <div>
+      <p class="surtitre">Nous trouver</p>
+      <p>{adresseVisible}</p>
+    </div>
+
+    <div>
+      <p class="surtitre">Nous écrire</p>
+      <p>
+        <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a><br />
+        <a href={`tel:${site.contact.telephone.replace(/\s/g, '')}`}>
+          {site.contact.telephoneAffiche}
+        </a><br />
+        <a href={site.contact.instagram} rel="me noopener" target="_blank">Instagram</a>
+      </p>
+    </div>
+  </div>
+
+  <div class="contenu pied__bas mono">
+    <span>© {annee} {site.nom}</span>
+    <a href="/mentions-legales">Mentions légales</a>
+  </div>
+</footer>
+
+<style>
+  .pied {
+    background: var(--brun);
+    color: var(--creme);
+    padding-block: var(--section) 2rem;
+  }
+
+  .pied__grille {
+    display: grid;
+    gap: 2.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  }
+
+  .pied__logo {
+    font-size: 1.75rem;
+    font-weight: 300;
+    margin-bottom: 0.25rem;
+  }
+
+  .pied .surtitre {
+    color: var(--jaune);
+  }
+
+  .pied__bas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(242, 241, 237, 0.2);
+  }
+</style>
