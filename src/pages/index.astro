@@ -9,7 +9,7 @@ import { site, espaces } from '../data/site';
 const nombres: Record<number, string> = { 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq' };
 const combien = nombres[espaces.length] ?? String(espaces.length);
 
-const titre = `${site.nom} — un lieu pour créer ensemble à ${site.adresse.ville}`;
+const titre = `${site.nom} — créer, travailler et se retrouver à ${site.adresse.ville}`;
 const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.annonce}.`;
 ---
 
@@ -20,19 +20,9 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.an
       <span class="location">{site.adresse.ville.toUpperCase()} · FRANCE</span>
     </div>
 
-    <div class="hero-layout">
-      <h1 class="hero-title">
-        <Logotype class="logo-big" />
-        <span class="baseline-big">{site.baseline}</span>
-      </h1>
-      <div class="hero-intro">
-        <p>
-          Un lieu partagé pour <em>travailler, créer, produire</em> et se rencontrer.
-          Des espaces à vivre au rythme de vos projets.
-        </p>
-        <a class="btn" href="#contact">Parlons de votre projet <span>↗</span></a>
-      </div>
-    </div>
+    <h1 class="hero-titre">
+      Créer, travailler et se retrouver <span>à {site.adresse.ville}.</span>
+    </h1>
 
     <div class="hero-visual">
       <CarteBordeaux />
@@ -41,6 +31,14 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.an
         <span>ADRESSE EXACTE BIENTÔT ↗</span>
       </div>
       <div class="visual-stamp">{site.adresse.ville.toUpperCase()}<br /><b>BIENTÔT</b></div>
+    </div>
+
+    <div class="hero-bas">
+      <p>
+        {combien} espaces à louer à l'heure, à la journée ou en abonnement. {site.nom}
+        ouvre prochainement dans {site.zone.large}.
+      </p>
+      <a class="btn" href="#contact">Parlons de votre projet <span>↗</span></a>
     </div>
 
     <div class="hero-foot">

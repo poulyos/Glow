@@ -181,46 +181,32 @@ img {
   opacity: 0.75;
 }
 
-.hero-layout {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 64px;
-  align-items: center;
-  padding: 40px 0;
-}
-
-.hero-title {
-  padding-left: 2%;
-  margin: 0;
+.hero-titre {
+  font-size: clamp(38px, 5.6vw, 80px);
   font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 26px 0 30px;
+  max-width: 20ch;
+  text-wrap: balance;
 }
 
-.logo-big {
-  width: min(100%, 372px);
+.hero-titre span {
+  font-style: italic;
 }
 
-.baseline-big {
-  display: block;
-  font: 15px var(--mono);
-  letter-spacing: 0.06em;
-  margin: 20px 0 0 46px;
+.hero-bas {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+  margin-top: 26px;
 }
 
-.hero-intro {
-  max-width: 460px;
-  border-left: 1px solid #b7a49d;
-  padding: 8px 0 8px 38px;
-}
-
-.hero-intro p {
-  font-size: 20px;
-  line-height: 1.75;
-  margin: 0 0 30px;
-}
-
-.hero-intro em {
-  font-style: normal;
-  font-weight: 400;
+.hero-bas p {
+  max-width: 470px;
+  margin: 0;
+  font-size: 18px;
 }
 
 .btn {
@@ -256,7 +242,7 @@ img {
 }
 
 .hero-visual {
-  height: clamp(320px, 41vw, 500px);
+  height: clamp(300px, 50vw, 620px);
   position: relative;
   overflow: hidden;
   background: var(--blue);
@@ -780,7 +766,6 @@ img {
 @media (max-width: 950px) {
   .shell { width: calc(100% - 70px); }
   .site-header { padding-inline: 35px; }
-  .hero-layout { gap: 35px; }
   .manifesto-grid { grid-template-columns: 0.5fr 1fr 1fr; gap: 25px; }
   .section-heading h2 { font-size: 56px; }
   .card-visual { height: 210px; }
@@ -821,12 +806,10 @@ img {
 
   .hero { padding-top: 28px; }
   .hero-top { font-size: 9px; }
-  .hero-layout { grid-template-columns: 1fr; gap: 30px; padding: 48px 0 35px; }
-  .logo-big { width: min(100%, 248px); }
-  .baseline-big { font-size: 12px; margin: 14px 0 0 32px; }
-  .hero-intro { padding-left: 20px; }
-  .hero-intro p { font-size: 18px; }
-  .hero-visual { height: 250px; }
+  .hero-titre { margin: 18px 0 24px; max-width: none; }
+  .hero-bas { flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 22px; }
+  .hero-bas p { font-size: 17px; }
+  .hero-visual { height: 300px; }
   .visual-caption { font-size: 8px; }
   .hero-foot { font-size: 9px; }
 
