@@ -18,6 +18,8 @@
   --blue: #9bc0c9;
   --olive: #707000;
   --line: #d9d5cc;
+  /* Gris chaud tiré du crème et du brun : le bâti des plans, la chaussée des rues. */
+  --bati: #d7d0cc;
 
   --mono: 'DM Mono', ui-monospace, monospace;
 }

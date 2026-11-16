@@ -19,33 +19,51 @@ const logoViewBox = logoBrut.match(/viewBox="([^"]+)"/)![1];
 
 /* --- Le plan du quartier ------------------------------------------------ */
 
-// Deux faisceaux obliques qui se croisent sur le repère, comme les cours bordelais.
-const rues = [
-  { angle: 22, ecart: 82 },
-  { angle: 112, ecart: 104 },
-].flatMap(({ angle, ecart }) => {
-  const radians = (angle * Math.PI) / 180;
-  const [dx, dy] = [Math.cos(radians), Math.sin(radians)];
-  const [nx, ny] = [-dy, dx];
+// Fond de carte : des îlots bâtis séparés par leurs rues, deux avenues et une
+// diagonale qui se croisent sur le repère, un jardin, et le fleuve par-dessus.
+// Tout est calculé, donc réglable par ces quelques constantes.
+const MAILLE = 104; // côté d'un îlot, rue comprise
+const RUE = 15;
+const PORTEE = 7; // nombre d'îlots de part et d'autre du repère
+const PARC = { gx: -3, gy: -2, l: 2, h: 2 };
 
-  return Array.from({ length: 19 }, (_, i) => {
-    const decalage = (i - 9) * ecart;
-    const cx = centre.x + nx * decalage;
-    const cy = centre.y + ny * decalage;
-    return {
-      x1: cx - dx * 1500,
-      y1: cy - dy * 1500,
-      x2: cx + dx * 1500,
-      y2: cy + dy * 1500,
-    };
-  });
-});
+/** Bruit déterministe : du désordre sans tirage au sort, donc stable d'un build à l'autre. */
+const grain = (a: number, b: number) => {
+  const n = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453;
+  return n - Math.floor(n);
+};
 
-const ilots = [
-  { x: -196, y: -150, w: 150, h: 96 },
-  { x: 54, y: -186, w: 118, h: 130 },
-  { x: -150, y: 66, w: 190, h: 84 },
-  { x: 92, y: 54, w: 96, h: 150 },
+const ilots: { x: number; y: number; w: number; h: number }[] = [];
+
+for (let gx = -PORTEE; gx < PORTEE; gx++) {
+  for (let gy = -PORTEE; gy < PORTEE; gy++) {
+    const dansLeParc =
+      gx >= PARC.gx && gx < PARC.gx + PARC.l && gy >= PARC.gy && gy < PARC.gy + PARC.h;
+    if (dansLeParc) continue;
+    // Quelques vides : places, cœurs d'îlots, terrains.
+    if (grain(gx, gy) > 0.93) continue;
+
+    const retrait = (0.04 + grain(gx + 31, gy) * 0.2) * MAILLE;
+    ilots.push({
+      x: +(centre.x + gx * MAILLE + RUE / 2).toFixed(1),
+      y: +(centre.y + gy * MAILLE + RUE / 2).toFixed(1),
+      w: +(MAILLE - RUE - (gx % 3 === 0 ? retrait : 0)).toFixed(1),
+      h: +(MAILLE - RUE - (gy % 4 === 0 ? retrait : 0)).toFixed(1),
+    });
+  }
+}
+
+const parc = {
+  x: +(centre.x + PARC.gx * MAILLE + RUE / 2).toFixed(1),
+  y: +(centre.y + PARC.gy * MAILLE + RUE / 2).toFixed(1),
+  w: PARC.l * MAILLE - RUE,
+  h: PARC.h * MAILLE - RUE,
+};
+
+const avenues = [
+  { x1: centre.x - 1500, y1: centre.y, x2: centre.x + 1500, y2: centre.y },
+  { x1: centre.x, y1: centre.y - 1500, x2: centre.x, y2: centre.y + 1500 },
+  { x1: centre.x - 1100, y1: centre.y - 1100, x2: centre.x + 1100, y2: centre.y + 1100 },
 ];
 
 /* --- La rue en perspective ---------------------------------------------- */
@@ -177,16 +195,19 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
       <g class="carte__ville">
         <rect class="carte__sol" x="-500" y="-500" width="2000" height="2000" />
 
-        <g class="carte__rues">
-          {rues.map((rue) => <line x1={rue.x1} y1={rue.y1} x2={rue.x2} y2={rue.y2} />)}
-        </g>
-
-        <g class="carte__ilots">
+        <g class="plan__tissu" transform={`rotate(-18 ${centre.x} ${centre.y})`}>
           {
             ilots.map((ilot) => (
-              <rect x={centre.x + ilot.x} y={centre.y + ilot.y} width={ilot.w} height={ilot.h} />
+              <rect class="plan__ilot" x={ilot.x} y={ilot.y} width={ilot.w} height={ilot.h} />
             ))
           }
+          <rect class="plan__parc" x={parc.x} y={parc.y} width={parc.w} height={parc.h} />
+          {
+            avenues.map((avenue) => (
+              <line class="plan__avenue" x1={avenue.x1} y1={avenue.y1} x2={avenue.x2} y2={avenue.y2} />
+            ))
+          }
+          <circle class="plan__place" cx={centre.x} cy={centre.y} r="36" />
         </g>
 
         {/* La Garonne et sa boucle : le port de la Lune. */}
@@ -287,7 +308,6 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 
   /* Les traits gardent la même épaisseur à l'écran pendant tout le zoom. */
   .carte__france path,
-  .carte__rues line,
   .carte__repere {
     vector-effect: non-scaling-stroke;
   }
@@ -303,15 +323,23 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     fill: var(--cream);
   }
 
-  .carte__rues line {
-    stroke: var(--brown);
-    stroke-width: 1;
-    opacity: 0.35;
+  .plan__ilot {
+    fill: var(--bati);
   }
 
-  .carte__ilots rect {
+  .plan__parc {
     fill: var(--olive);
-    opacity: 0.16;
+    opacity: 0.3;
+  }
+
+  /* Les avenues sont tracées par-dessus le bâti : elles l'ouvrent. */
+  .plan__avenue {
+    stroke: var(--cream);
+    stroke-width: 26;
+  }
+
+  .plan__place {
+    fill: var(--cream);
   }
 
   /* Le fleuve suit l'échelle du plan, contrairement aux rues. */
@@ -334,7 +362,7 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   /* --- La rue --- */
 
   .rue__chaussee {
-    fill: #d7d0cc;
+    fill: var(--bati);
   }
 
   .rue__trottoir {
