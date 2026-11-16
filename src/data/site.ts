@@ -13,22 +13,21 @@ export const site = {
   accroche:
     'Un lieu partagé et créatif à Bordeaux, pour travailler, créer, produire et se rencontrer.', // À COMPLÉTER
 
-  ouverture: 'mi-avril 2027',
-
   /**
-   * Coordonnées fictives en attendant les vraies.
-   * Le numéro appartient à la plage 05 36 49 réservée par l'Arcep à la fiction :
-   * il ne sonnera jamais chez personne.
+   * Ce qu'on annonce tant que la date d'ouverture n'est pas arrêtée.
+   * Dès qu'elle est sûre, écrire par exemple « Ouverture en avril 2027 » :
+   * une date précise vaut mieux, pour les visiteurs comme pour Google.
    */
+  annonce: 'Ouverture prochaine',
+
   contact: {
-    email: 'bonjour@glow-bordeaux.fr', // À COMPLÉTER
-    telephone: '+33 5 36 49 00 00', // À COMPLÉTER — pas encore affiché, sert aux données structurées
-    telephoneAffiche: '05 36 49 00 00', // À COMPLÉTER
-    instagram: 'https://instagram.com/', // À COMPLÉTER
+    email: 'glowbordeaux@gmail.com',
+    instagram: 'https://www.instagram.com/glowbordeaux/',
+    // Pas de téléphone pour l'instant : rien n'est affiché tant que le champ est absent.
   },
 
   adresse: {
-    rue: '', // À COMPLÉTER
+    rue: '', // À COMPLÉTER (local non signé)
     codePostal: '', // À COMPLÉTER
     ville: 'Bordeaux',
     pays: 'France',
@@ -50,7 +49,7 @@ export const site = {
     formeJuridique: '', // À COMPLÉTER
     siret: '', // À COMPLÉTER
     directeurPublication: '', // À COMPLÉTER
-    hebergeur: '', // À COMPLÉTER (nom et adresse du fournisseur du VPS)
+    hebergeur: '', // À COMPLÉTER (nom et adresse de l'hébergeur : OVH ou le VPS)
   },
 } as const;
 
@@ -79,56 +78,59 @@ export interface Espace {
 
 /**
  * Un espace = une page = une cible de référencement.
- * Liste provisoire tant que les espaces réels de glow ne sont pas arrêtés :
- * ajouter, renommer ou supprimer une entrée met à jour la grille d'accueil,
- * la page dédiée et le sitemap.
+ * Surfaces et capacités restent à préciser tant que le local n'est pas signé.
  */
 export const espaces: Espace[] = [
   {
-    slug: 'studio',
+    slug: 'glow-studio',
     numero: '01',
-    nom: 'Le studio',
-    resume: 'Pour capturer, raconter et produire.',
-    intro: 'Un espace équipé pour vos séances photo, tournages et productions créatives.',
+    nom: 'glow studio',
+    resume: 'Pour photographier, filmer et enregistrer.',
+    intro:
+      'Un studio équipé pour vos séances photo, vos vidéos et vos enregistrements de podcast, à Bordeaux.',
     description: [
-      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
+      'Les équipements et les conditions de location seront précisés prochainement.', // À COMPLÉTER
     ],
     capacite: 'À préciser',
     surface: 'À préciser',
-    usages: ['Photo', 'Vidéo'],
+    usages: ['Photo', 'Création de contenu', 'Podcast'],
     motVisuel: ['IMAGE', '& SON'],
     accent: 'bleu',
     visuel: 'bleu',
   },
   {
-    slug: 'atelier',
+    slug: 'glow-room',
     numero: '02',
-    nom: 'L’atelier',
-    resume: 'Pour concevoir, fabriquer, expérimenter.',
-    intro: 'Un espace modulable pour créer, fabriquer, prototyper et expérimenter.',
+    nom: 'glow room',
+    resume: 'Pour rassembler, travailler et célébrer.',
+    intro:
+      'Un grand espace pour vos événements et vos journées de coworking, à Bordeaux.',
     description: [
-      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
+      'Les configurations possibles et les conditions de location seront précisées prochainement.', // À COMPLÉTER
     ],
     capacite: 'À préciser',
     surface: 'À préciser',
-    usages: ['Création', 'Prototype'],
-    motVisuel: ['IDEAS', 'IN MOTION'],
+    usages: ['Événement', 'Coworking'],
+    motVisuel: ['LET’S', 'GATHER'],
     accent: 'terra',
     visuel: 'terra',
   },
   {
-    slug: 'salle-de-reunion',
+    // À CONFIRMER : espace encore incertain. Supprimer cette entrée le retire
+    // de l'accueil, du sitemap et des liens entre pages.
+    slug: 'focus-room',
     numero: '03',
-    nom: 'La salle de réunion',
-    resume: 'Pour réunir les idées et les équipes.',
-    intro: 'Un espace confortable pour vos réunions, ateliers et présentations.',
+    nom: 'focus room',
+    resume: 'Pour se concentrer, à deux ou à quelques-uns.',
+    intro:
+      'Un espace fermé pour vos réunions, vos rendez-vous professionnels et vos moments de concentration, à Bordeaux.',
     description: [
-      'Les détails et équipements seront communiqués prochainement. Ouverture mi-avril 2027 à Bordeaux.', // À COMPLÉTER
+      'Les équipements et les conditions de location seront précisés prochainement.', // À COMPLÉTER
     ],
     capacite: 'À préciser',
     surface: 'À préciser',
-    usages: ['Réunion', 'Atelier'],
-    motVisuel: ['LET’S', 'MEET'],
+    usages: ['Réunion', 'Rendez-vous pro'],
+    motVisuel: ['DEEP', 'FOCUS'],
     accent: 'olive',
     visuel: 'jaune',
   },

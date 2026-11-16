@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { site, espaces } from '../../data/site';
+import { enumerer } from '../../utils/texte';
 
 export function getStaticPaths() {
   return espaces.map((espace) => ({
@@ -11,7 +12,7 @@ export function getStaticPaths() {
 
 const { espace } = Astro.props;
 
-const titre = `${espace.nom} — ${espace.usages.join(' et ').toLowerCase()} à ${site.adresse.ville} | ${site.nom}`;
+const titre = `${espace.nom} — ${enumerer(espace.usages).toLowerCase()} à ${site.adresse.ville} | ${site.nom}`;
 const autres = espaces.filter((e) => e.slug !== espace.slug);
 ---
 

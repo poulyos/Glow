@@ -23,7 +23,6 @@ const donneesStructurees = {
   description: site.accroche,
   url: Astro.site?.href,
   email: site.contact.email,
-  telephone: site.contact.telephone,
   areaServed: [...site.zone.communes, ...site.zone.administratif].map((nom) => ({
     '@type': 'Place',
     name: nom,

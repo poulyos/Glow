@@ -4,14 +4,18 @@ import CarteEspace from '../components/CarteEspace.astro';
 import Logotype from '../components/Logotype.astro';
 import { site, espaces } from '../data/site';
 
+// Le nombre d'espaces est écrit en toutes lettres, et suit la liste des espaces.
+const nombres: Record<number, string> = { 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq' };
+const combien = nombres[espaces.length] ?? String(espaces.length);
+
 const titre = `${site.nom} — un lieu pour créer ensemble à ${site.adresse.ville}`;
-const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture ${site.ouverture}.`;
+const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.annonce}.`;
 ---
 
 <Base titre={titre} description={description}>
   <section class="hero shell">
     <div class="hero-top">
-      <span class="eyebrow"><i></i> OUVERTURE {site.ouverture.toUpperCase()}</span>
+      <span class="eyebrow"><i></i> {site.annonce.toUpperCase()}</span>
       <span class="location">{site.adresse.ville.toUpperCase()} · FRANCE</span>
     </div>
 
@@ -35,7 +39,7 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture
         <span>UN ESPACE À IMAGINER</span>
         <span>PHOTOGRAPHIES À VENIR ↗</span>
       </div>
-      <div class="visual-stamp">{site.adresse.ville.toUpperCase()}<br /><b>2027</b></div>
+      <div class="visual-stamp">{site.adresse.ville.toUpperCase()}<br /><b>BIENTÔT</b></div>
     </div>
 
     <div class="hero-foot">
@@ -67,8 +71,8 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} Ouverture
         <h2>Votre projet.<br /><span>Votre espace.</span></h2>
       </div>
       <p>
-        Trois espaces, trois façons de donner forme à vos idées. Et beaucoup de choses à
-        inventer.
+        {combien} espaces, {combien.toLowerCase()} façons de donner forme à vos idées. Et
+        beaucoup de choses à inventer.
       </p>
     </div>
 

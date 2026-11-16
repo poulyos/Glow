@@ -1,0 +1,29 @@
+# Configuration pour un hébergement Apache (OVH mutualisé).
+# Sans effet sur un serveur Nginx, où la même chose se règle dans le vhost.
+
+# Une seule adresse : tout arrive sur https://glowbordeaux.fr
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^glowbordeaux\.fr$ [NC]
+RewriteRule ^(.*)$ https://glowbordeaux.fr/$1 [R=301,L]
+
+# URLs sans extension : /espaces/glow-studio sert espaces/glow-studio.html
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+ErrorDocument 404 /404.html
+
+# Les fichiers de /_astro/ portent un hash : cache long sans risque.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  <FilesMatch "\.(css|js|woff2|woff|svg|png|jpg|webp|avif)$">
+    ExpiresDefault "access plus 1 year"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
+</IfModule>

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.glow-bordeaux.fr/sitemap-index.xml
+Sitemap: https://glowbordeaux.fr/sitemap-index.xml
