@@ -155,7 +155,7 @@ const porte = dans(0.42, 0.68, 0.16, 0.32);
 const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 ---
 
-<div class="carte">
+<button type="button" class="carte" aria-label="Rejouer l'animation">
   <div class="carte__plan">
     <svg viewBox={france.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g class="carte__france">
@@ -226,14 +226,38 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
       </g>
     </svg>
   </div>
-</div>
+
+  <span class="carte__rejouer" aria-hidden="true">↻ REJOUER</span>
+</button>
 
 <style>
   .carte {
     position: absolute;
     inset: 0;
+    padding: 0;
+    border: 0;
     background: var(--blue);
     perspective: 1400px;
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Le rappel n'apparaît qu'au survol ou au clavier : il ne gêne pas le dessin. */
+  .carte__rejouer {
+    position: absolute;
+    left: 18px;
+    top: 16px;
+    font: 11px var(--mono);
+    letter-spacing: 0.12em;
+    color: var(--brown);
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .carte:hover .carte__rejouer,
+  .carte:focus-visible .carte__rejouer {
+    opacity: 0.75;
   }
 
   .carte__plan,
@@ -467,6 +491,13 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 <script>
   // L'animation se joue une seule fois, quand la carte entre dans l'écran.
   const carte = document.querySelector('.carte');
+
+  // Un clic rejoue l'animation depuis le début.
+  carte?.addEventListener('click', () => {
+    carte.classList.remove('carte--joue');
+    void (carte as HTMLElement).offsetWidth; // force le recalcul, sinon rien ne repart
+    carte.classList.add('carte--joue');
+  });
 
   if (carte && 'IntersectionObserver' in window) {
     const observateur = new IntersectionObserver(

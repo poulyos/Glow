@@ -252,6 +252,7 @@ img {
 }
 
 .visual-caption {
+  pointer-events: none;
   position: absolute;
   bottom: 16px;
   left: 18px;
@@ -263,6 +264,7 @@ img {
 }
 
 .visual-stamp {
+  pointer-events: none;
   position: absolute;
   right: 30px;
   top: 22px;
@@ -416,17 +418,60 @@ img {
   justify-content: center;
 }
 
-/* Couleur d'attente, à la place de la photo de l'espace. */
+/* Chaque espace a sa couleur de la charte. Elle sert de fond avant que l'image
+   soit chargée, et de voile posé dessus pour que la photo reste dans la palette. */
 [data-visuel='bleu'] {
-  background: var(--blue);
+  --teinte: var(--blue);
 }
 
 [data-visuel='terra'] {
-  background: var(--terra);
+  --teinte: var(--terra);
 }
 
 [data-visuel='jaune'] {
-  background: var(--yellow);
+  --teinte: var(--yellow);
+}
+
+[data-visuel] {
+  background: var(--teinte);
+}
+
+.card-visual img,
+.space-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Le voile se retire au survol : on retrouve la photo telle quelle. */
+.card-visual::after,
+.space-visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--teinte);
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+/* Sur la page d'un espace, la photo est le sujet : le voile y est plus léger. */
+.space-visual::after {
+  opacity: 0.22;
+}
+
+.space-card:hover .card-visual::after,
+.space-visual:hover::after {
+  opacity: 0;
+}
+
+/* Repères posés sur la photo : ils doivent rester lisibles quelle que soit l'image. */
+.card-number,
+.card-plus {
+  z-index: 1;
+  color: var(--cream);
+  text-shadow: 0 1px 6px rgba(63, 21, 16, 0.55);
 }
 
 .card-number {
@@ -434,15 +479,6 @@ img {
   left: 18px;
   top: 15px;
   font: 12px var(--mono);
-}
-
-.visual-word {
-  font-size: 40px;
-  line-height: 1.12;
-  letter-spacing: -0.04em;
-  text-align: center;
-  font-weight: 300;
-  transform: rotate(-5deg);
 }
 
 .card-plus {
@@ -591,16 +627,22 @@ img {
 }
 
 .space-visual {
-  height: 330px;
+  height: clamp(240px, 34vw, 420px);
   margin: 45px 0;
   position: relative;
+  overflow: hidden;
 }
 
-.space-visual span {
+.space-visual figcaption {
   position: absolute;
   bottom: 15px;
   left: 15px;
+  z-index: 1;
   font: 10px var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--cream);
+  background: rgba(63, 21, 16, 0.7);
+  padding: 5px 9px;
 }
 
 .space-info {

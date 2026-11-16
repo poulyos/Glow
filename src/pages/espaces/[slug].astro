@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { site, espaces } from '../../data/site';
 import { enumerer } from '../../utils/texte';
@@ -22,9 +23,17 @@ const autres = espaces.filter((e) => e.slug !== espace.slug);
     <h1 class="space-title">{espace.nom}</h1>
     <p class="space-lead">{espace.intro}</p>
 
-    <div class="space-visual" data-visuel={espace.visuel}>
-      <span>VISUEL À VENIR</span>
-    </div>
+    <figure class="space-visual" data-visuel={espace.visuel}>
+      <Image
+        src={espace.image}
+        alt={espace.alt}
+        widths={[600, 900, 1160, 1600]}
+        sizes="(max-width: 1280px) 100vw, 1160px"
+        format="webp"
+        loading="eager"
+      />
+      <figcaption>VISUEL D'INTENTION</figcaption>
+    </figure>
 
     <div class="eyebrow">INFORMATIONS</div>
     <dl class="space-info">

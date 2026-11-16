@@ -1,3 +1,7 @@
+import glowStudio from '../assets/espaces/glow-studio.png';
+import glowRoom from '../assets/espaces/glow-room.png';
+import focusRoom from '../assets/espaces/focus-room.png';
+
 /**
  * Source unique des informations du site.
  * Tout ce qui est marqué « À COMPLÉTER » doit être remplacé par les vraies données
@@ -68,8 +72,10 @@ export interface Espace {
   surface: string;
   /** Usages concrets : ce sont eux qui captent les recherches longue traîne. */
   usages: string[];
-  /** Les deux lignes inscrites dans l'aplat de la carte. */
-  motVisuel: [string, string];
+  /** Visuel d'intention : remplacé par une vraie photo dès que le lieu existe. */
+  image: ImageMetadata;
+  /** Description de l'image, lue par les lecteurs d'écran et par Google. */
+  alt: string;
   /** Couleur du filet de la carte. */
   accent: 'bleu' | 'terra' | 'olive';
   /** Couleur de l'aplat qui tient la place de la photo. */
@@ -94,9 +100,10 @@ export const espaces: Espace[] = [
     capacite: 'À préciser',
     surface: 'À préciser',
     usages: ['Photo', 'Création de contenu', 'Podcast'],
-    motVisuel: ['IMAGE', '& SON'],
     accent: 'bleu',
     visuel: 'bleu',
+    image: glowStudio,
+    alt: 'Le studio de glow : fond bleu, éclairages sur pieds, fauteuil et plantes.',
   },
   {
     slug: 'glow-room',
@@ -111,9 +118,10 @@ export const espaces: Espace[] = [
     capacite: 'À préciser',
     surface: 'À préciser',
     usages: ['Événement', 'Coworking'],
-    motVisuel: ['LET’S', 'GATHER'],
     accent: 'terra',
     visuel: 'terra',
+    image: glowRoom,
+    alt: 'La glow room : grande table en bois clair, mur terracotta et lumière du jour.',
   },
   {
     // À CONFIRMER : espace encore incertain. Supprimer cette entrée le retire
@@ -130,8 +138,9 @@ export const espaces: Espace[] = [
     capacite: 'À préciser',
     surface: 'À préciser',
     usages: ['Réunion', 'Rendez-vous pro'],
-    motVisuel: ['DEEP', 'FOCUS'],
     accent: 'olive',
     visuel: 'jaune',
+    image: focusRoom,
+    alt: 'La focus room : mur jaune, table en bois clair, écran et tableau blanc.',
   },
 ];
