@@ -67,48 +67,45 @@ La navigation pointe vers les ancres de l'accueil (`/#spaces`, `/#place`,
 
 ## Déploiement (VPS)
 
-Le site est 100 % statique : il suffit de servir `dist/`.
+Le site est 100 % statique : il suffit de servir `dist/`. Adresse officielle :
+**https://glowbordeaux.fr** — `www` et le `.com` y sont redirigés en 301.
 
-Build sur le VPS après un `git pull` :
+Deux fichiers sont fournis dans [`deploy/`](deploy/) :
+
+| Fichier | Rôle |
+| --- | --- |
+| `glowbordeaux.fr.conf` | vhost Nginx : redirections, URLs sans `.html`, cache, gzip |
+| `deploy.sh` | à lancer sur le VPS : `git pull`, `npm ci`, `npm run build`, publication |
+
+Mise en place, une fois :
 
 ```bash
-npm ci && npm run build
+git clone <dépôt> /srv/glow
+cp /srv/glow/deploy/glowbordeaux.fr.conf /etc/nginx/sites-available/
+ln -s /etc/nginx/sites-available/glowbordeaux.fr.conf /etc/nginx/sites-enabled/
+certbot --nginx -d glowbordeaux.fr -d www.glowbordeaux.fr \
+                -d glowbordeaux.com -d www.glowbordeaux.com
 ```
 
-Exemple de vhost Nginx (URLs sans extension `.html`) :
+Ensuite chaque mise en ligne tient en une commande, à brancher sur un webhook
+GitHub ou une tâche cron :
 
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name www.example.fr;
-    root /var/www/glow/dist;
-    index index.html;
-
-    location / {
-        try_files $uri $uri.html $uri/index.html =404;
-    }
-
-    error_page 404 /404.html;
-
-    # Les fichiers de /_astro/ portent un hash : cache long sans risque.
-    location /_astro/ {
-        expires 1y;
-        add_header Cache-Control "public, immutable";
-    }
-
-    gzip on;
-    gzip_types text/css application/javascript image/svg+xml application/xml;
-}
+```bash
+/srv/glow/deploy/deploy.sh
 ```
 
-Prévoir aussi la redirection permanente `example.fr` → `www.example.fr`
-(ou l'inverse) : une seule version doit être accessible, sinon le référencement
-se divise entre les deux.
+### DNS, côté OVH
+
+Pour les deux domaines, faire pointer l'enregistrement `A` de `@` et de `www`
+vers l'IP du VPS. **Ne pas toucher aux enregistrements `MX` ni au `TXT` SPF** :
+la messagerie reste chez OVH, et les déplacer couperait les e-mails.
 
 ## À faire avant la mise en ligne
 
-- [ ] Remplacer tous les `À COMPLÉTER`
-- [ ] Renseigner le domaine définitif dans `astro.config.mjs` et `public/robots.txt`
-- [ ] Déposer le logo et le favicon
+- [ ] Remplacer tous les `À COMPLÉTER` (adresse, surfaces, capacités, mentions légales)
+- [ ] Confirmer ou retirer la `focus room`
+- [ ] Basculer le contact sur `contact@glowbordeaux.fr` (MX Plan OVH déjà payé)
+- [ ] Afficher la date d'ouverture dès qu'elle est sûre, à la place de « Ouverture prochaine »
+- [ ] Déposer le favicon
 - [ ] Créer la fiche Google Business Profile (premier levier du référencement local)
 - [ ] Déclarer le site dans Google Search Console et y envoyer le sitemap
