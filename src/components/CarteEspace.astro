@@ -10,7 +10,7 @@ const { espace } = Astro.props;
 ---
 
 <a class="space-card" data-accent={espace.accent} href={`/espaces/${espace.slug}`}>
-  <div class="card-visual" data-visuel={espace.visuel}>
+  <div class="card-visual" data-teinte={espace.visuel}>
     <Image
       src={espace.image}
       alt={espace.alt}

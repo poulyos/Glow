@@ -23,7 +23,7 @@ const autres = espaces.filter((e) => e.slug !== espace.slug);
     <h1 class="space-title">{espace.nom}</h1>
     <p class="space-lead">{espace.intro}</p>
 
-    <figure class="space-visual" data-visuel={espace.visuel}>
+    <figure class="space-visual" data-teinte={espace.visuel}>
       <Image
         src={espace.image}
         alt={espace.alt}

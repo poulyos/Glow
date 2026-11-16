@@ -200,15 +200,48 @@ img {
 .hero-bas {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   gap: 40px;
-  margin-top: 26px;
+  margin-top: 28px;
 }
 
 .hero-bas p {
-  max-width: 470px;
+  max-width: 540px;
   margin: 0;
-  font-size: 18px;
+  font-size: 19px;
+}
+
+/* Les trois espaces repris sous l'animation : autant de liens vers les pages
+   qui portent le référencement, et la couleur de chacune. */
+.hero-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hero-liens a {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid transparent;
+  padding-bottom: 3px;
+}
+
+.hero-liens a:hover,
+.hero-liens a:focus-visible {
+  border-bottom-color: currentColor;
+}
+
+.hero-liens i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--teinte);
 }
 
 .btn {
@@ -229,6 +262,19 @@ img {
 
 .btn:hover {
   background: var(--brown);
+  color: var(--cream);
+}
+
+/* Bouton de couleur : le bleu reprend celui de l'animation juste au-dessus. */
+.btn-bleu {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+
+.btn-bleu:hover,
+.btn-bleu:focus-visible {
+  background: var(--brown);
+  border-color: var(--brown);
   color: var(--cream);
 }
 
@@ -418,19 +464,24 @@ img {
 
 /* Chaque espace a sa couleur de la charte. Elle sert de fond avant que l'image
    soit chargée, et de voile posé dessus pour que la photo reste dans la palette. */
-[data-visuel='bleu'] {
+[data-teinte='bleu'] {
   --teinte: var(--blue);
 }
 
-[data-visuel='terra'] {
+[data-teinte='terra'] {
   --teinte: var(--terra);
 }
 
-[data-visuel='jaune'] {
+[data-teinte='jaune'] {
   --teinte: var(--yellow);
 }
 
-[data-visuel] {
+[data-teinte='olive'] {
+  --teinte: var(--olive);
+}
+
+.card-visual,
+.space-visual {
   background: var(--teinte);
 }
 
@@ -809,7 +860,9 @@ img {
   .hero-top { font-size: 11px; }
   .hero-titre { margin: 18px 0 24px; max-width: none; }
   .hero-bas { flex-direction: column; align-items: flex-start; gap: 22px; margin-top: 22px; }
-  .hero-bas p { font-size: 17px; }
+  .hero-bas p { font-size: 18px; }
+  .hero-foot { flex-wrap: wrap; gap: 14px; }
+  .hero-liens { gap: 16px; }
   .hero-visual { height: 300px; }
   .visual-caption { font-size: 10px; }
   .hero-foot { font-size: 11px; }
