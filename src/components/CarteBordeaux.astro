@@ -14,6 +14,14 @@ import { france } from '../data/france';
 import logoBrut from '../assets/logo-glow.svg?raw';
 
 const centre = france.bordeaux;
+
+// Le cadre est élargi autour du tracé : le pays respire au lieu de toucher les
+// bords, et les coordonnées — donc le point fixe du zoom — ne bougent pas.
+const [vx, vy, vl, vh] = france.viewBox.split(' ').map(Number);
+const MARGE = 0.1;
+const cadre = [vx - vl * MARGE, vy - vh * MARGE, vl * (1 + 2 * MARGE), vh * (1 + 2 * MARGE)]
+  .map((n) => +n.toFixed(1))
+  .join(' ');
 const logoPath = logoBrut.match(/ d="([^"]+)"/)![1];
 const logoViewBox = logoBrut.match(/viewBox="([^"]+)"/)![1];
 
@@ -24,7 +32,7 @@ const logoViewBox = logoBrut.match(/viewBox="([^"]+)"/)![1];
 // Tout est calculé, donc réglable par ces quelques constantes.
 const MAILLE = 104; // côté d'un îlot, rue comprise
 const RUE = 15;
-const PORTEE = 7; // nombre d'îlots de part et d'autre du repère
+const PORTEE = 8; // nombre d'îlots de part et d'autre du repère
 const PARC = { gx: -3, gy: -2, l: 2, h: 2 };
 
 /** Bruit déterministe : du désordre sans tirage au sort, donc stable d'un build à l'autre. */
@@ -185,11 +193,29 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 
 <button type="button" class="carte" aria-label="Rejouer l'animation">
   <div class="carte__plan">
-    <svg viewBox={france.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <svg viewBox={cadre} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g class="carte__france">
-        <path d={france.continent} />
-        <path d={france.corse} />
-        <circle class="carte__point" cx={centre.x} cy={centre.y} r="11" />
+        {/* Le pays est réduit autour de Bordeaux : il respire dans le cadre,
+            et le point de zoom ne bouge pas d'un pixel. */}
+        <g class="france__terre">
+          <path d={france.continent} />
+          <path d={france.corse} />
+        </g>
+
+        {/* Mire de visée, comme un repère de calage. */}
+        <line class="france__mire" x1={centre.x} y1="-600" x2={centre.x} y2="1600" />
+        <line class="france__mire" x1="-600" y1={centre.y} x2="1600" y2={centre.y} />
+
+        <circle class="carte__repere" cx={centre.x} cy={centre.y} r="26" />
+        <circle class="carte__point" cx={centre.x} cy={centre.y} r="9" />
+      </g>
+
+      {/* Les annotations ne grossissent pas avec le zoom : elles s'effacent. */}
+      <g class="france__notes">
+        <text x={centre.x + 40} y={centre.y - 6}>BORDEAUX</text>
+        <text class="france__coord" x={centre.x + 40} y={centre.y + 20}>
+          44.84° N · 0.58° O
+        </text>
       </g>
 
       <g class="carte__ville">
@@ -307,16 +333,31 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   /* --- Le pays et le plan --- */
 
   /* Les traits gardent la même épaisseur à l'écran pendant tout le zoom. */
-  .carte__france path,
+  .france__mire,
   .carte__repere {
     vector-effect: non-scaling-stroke;
   }
 
-  .carte__france path {
+  /* Aplat franc, sans contour : la charte est faite de formes pleines. */
+  .france__terre path {
     fill: var(--cream);
-    stroke: var(--brown);
-    stroke-width: 1.2;
-    stroke-linejoin: round;
+  }
+
+  .france__mire {
+    stroke: var(--terra);
+    stroke-width: 1;
+    opacity: 0.5;
+  }
+
+  .france__notes text {
+    font: 21px var(--mono);
+    letter-spacing: 2.4px;
+    fill: var(--brown);
+  }
+
+  .france__coord {
+    font-size: 16px;
+    opacity: 0.6;
   }
 
   .carte__sol {
@@ -456,7 +497,8 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     backface-visibility: hidden;
   }
 
-  .carte__plan {
+  .carte__plan,
+  .france__notes {
     opacity: 0;
   }
 
@@ -472,6 +514,17 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     animation: ville 4.8s linear 0.4s both;
   }
 
+  .carte--joue .france__notes {
+    animation: notes 4.8s linear 0.4s both;
+  }
+
+  @keyframes notes {
+    0%,
+    8% { opacity: 1; }
+    18%,
+    100% { opacity: 0; }
+  }
+
   .carte--joue .carte__plan {
     animation: plan 4.8s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
   }
@@ -481,27 +534,25 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   }
 
   @keyframes pays {
-    0% { transform: scale(1); opacity: 1; }
-    8% { transform: scale(1.45); opacity: 1; }
-    16% { transform: scale(2.11); opacity: 1; }
-    24% { transform: scale(3.08); opacity: 1; }
-    32% { transform: scale(4.47); opacity: 1; }
-    40% { transform: scale(6.5); opacity: 1; }
-    48% { transform: scale(9.46); opacity: 0.85; }
-    56% { transform: scale(13.75); opacity: 0.3; }
+    0%,
+    12% { transform: scale(1); opacity: 1; }
+    21% { transform: scale(1.65); opacity: 1; }
+    30% { transform: scale(2.71); opacity: 1; }
+    38% { transform: scale(4.22); opacity: 1; }
+    46% { transform: scale(6.57); opacity: 1; }
+    54% { transform: scale(10.23); opacity: 0.6; }
     64% { transform: scale(20); opacity: 0; }
     100% { transform: scale(20); opacity: 0; }
   }
 
   @keyframes ville {
-    0% { transform: scale(0.05); opacity: 0; }
-    8% { transform: scale(0.0725); opacity: 0; }
-    16% { transform: scale(0.1055); opacity: 0; }
-    24% { transform: scale(0.154); opacity: 0; }
-    32% { transform: scale(0.2235); opacity: 0; }
-    40% { transform: scale(0.325); opacity: 0.1; }
-    48% { transform: scale(0.473); opacity: 0.6; }
-    56% { transform: scale(0.6875); opacity: 0.95; }
+    0%,
+    12% { transform: scale(0.05); opacity: 0; }
+    21% { transform: scale(0.0825); opacity: 0; }
+    30% { transform: scale(0.1355); opacity: 0; }
+    38% { transform: scale(0.211); opacity: 0; }
+    46% { transform: scale(0.3285); opacity: 0.25; }
+    54% { transform: scale(0.5115); opacity: 0.8; }
     64% { transform: scale(1); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
   }
