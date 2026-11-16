@@ -75,17 +75,27 @@ while (profondeurs[profondeurs.length - 1] < FOND) {
   profondeurs.push(Math.min(+(profondeurs[profondeurs.length - 1] * 1.33).toFixed(2), FOND));
 }
 
-const hauteurImmeuble = (cote: number, i: number) =>
-  8.2 + 3.2 * Math.abs(Math.sin(i * 1.9 + (cote > 0 ? 1.1 : 0)));
+const hauteurImmeuble = (cote: number, i: number, z: number) =>
+  5.4 + 4.2 * Math.pow(1 - z / FOND, 1.4) + 1.1 * Math.abs(Math.sin(i * 1.9 + (cote > 0 ? 1.1 : 0)));
+
+// Les façades reprennent les couleurs de la charte, le crème en majorité.
+const teintes = {
+  '-1': ['cream', 'jaune', 'cream', 'terra', 'cream', 'bleu', 'cream', 'olive', 'cream'],
+  '1': ['terra', 'cream', 'bleu', 'cream', 'jaune', 'cream', 'olive', 'cream', 'cream'],
+} as Record<string, string[]>;
 
 const murs = [-1, 1].flatMap((cote) =>
   profondeurs.slice(0, -1).map((proche, i) => {
     const loin = profondeurs[i + 1];
     const x = cote * DEMI_RUE;
-    const haut = OEIL - hauteurImmeuble(cote, i);
+    const haut = OEIL - hauteurImmeuble(cote, i, proche);
+    // Une porte en couleur au pied de chaque immeuble.
+    const [pa, pb] = [proche + (loin - proche) * 0.28, proche + (loin - proche) * 0.46];
 
     return {
+      teinte: teintes[String(cote)][i % 9],
       facade: quad(p(x, OEIL, proche), p(x, OEIL, loin), p(x, haut, loin), p(x, haut, proche)),
+      porte: quad(p(x, OEIL, pa), p(x, OEIL, pb), p(x, OEIL - 2.4, pb), p(x, OEIL - 2.4, pa)),
       // Lignes d'étage : elles donnent le rythme des façades sans dessiner de fenêtres.
       etages: [1, 2, 3]
         .map((n) => OEIL - n * 2.7)
@@ -113,7 +123,7 @@ const trottoirs = [-1, 1].map((cote) =>
 
 // La façade du fond est parallèle à l'image : c'est un rectangle, donc le
 // logotype s'y pose droit et reste lisible.
-const HAUTEUR_FOND = 9.6;
+const HAUTEUR_FOND = 7.8;
 const fond = {
   x: p(-DEMI_RUE, OEIL, FOND).x,
   y: p(0, OEIL - HAUTEUR_FOND, FOND).y,
@@ -204,11 +214,12 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
       <g class="rue__murs">
         {
           murs.map((mur) => (
-            <g>
-              <polygon points={mur.facade} />
+            <g data-mur={mur.teinte}>
+              <polygon class="mur__facade" points={mur.facade} />
               {mur.etages.map((etage) => (
                 <line x1={etage.a.x} y1={etage.a.y} x2={etage.b.x} y2={etage.b.y} />
               ))}
+              <polygon class="mur__porte" points={mur.porte} />
             </g>
           ))
         }
@@ -323,20 +334,49 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   /* --- La rue --- */
 
   .rue__chaussee {
-    fill: var(--brown);
-    opacity: 0.22;
+    fill: #d7d0cc;
   }
 
   .rue__trottoir {
     fill: var(--cream);
-    opacity: 0.55;
   }
 
   .rue__murs polygon {
-    fill: var(--cream);
     stroke: var(--brown);
     stroke-width: 1.2;
     stroke-linejoin: round;
+  }
+
+  .mur__facade {
+    fill: var(--cream);
+  }
+
+  [data-mur='jaune'] .mur__facade {
+    fill: var(--yellow);
+  }
+
+  [data-mur='terra'] .mur__facade {
+    fill: var(--terra);
+  }
+
+  [data-mur='bleu'] .mur__facade {
+    fill: var(--blue);
+  }
+
+  [data-mur='olive'] .mur__facade {
+    fill: var(--olive);
+    opacity: 0.75;
+  }
+
+  .mur__porte {
+    fill: var(--brown);
+    opacity: 0.8;
+  }
+
+  [data-mur='terra'] .mur__porte,
+  [data-mur='olive'] .mur__porte {
+    fill: var(--cream);
+    opacity: 1;
   }
 
   .rue__murs line {
@@ -379,97 +419,95 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   .carte__ville {
     transform-box: view-box;
     transform-origin: 293.7px 633.7px;
+    will-change: transform, opacity;
+  }
+
+  .carte__plan,
+  .carte__rue {
+    will-change: transform, opacity;
+    backface-visibility: hidden;
   }
 
   .carte__plan {
     opacity: 0;
   }
 
-  .carte--joue .carte__plan {
-    animation: plan 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
-  }
-
+  /* Le zoom est en temps linéaire, et ce sont les paliers d'échelle qui
+     progressent géométriquement : c'est ce qui donne une vitesse de
+     rapprochement constante. Une courbe d'accélération ici produirait un
+     à-coup entre chaque palier, puisque CSS l'applique palier par palier. */
   .carte--joue .carte__france {
-    animation: pays 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
+    animation: pays 4.8s linear 0.4s both;
   }
 
   .carte--joue .carte__ville {
-    animation: ville 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
+    animation: ville 4.8s linear 0.4s both;
+  }
+
+  .carte--joue .carte__plan {
+    animation: plan 4.8s cubic-bezier(0.65, 0, 0.35, 1) 0.4s both;
   }
 
   .carte--joue .carte__rue {
-    animation: rue 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
+    animation: rue 4.8s cubic-bezier(0.2, 0, 0.2, 1) 0.4s both;
   }
 
   @keyframes pays {
-    0% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    32% {
-      transform: scale(4);
-      opacity: 1;
-    }
-    50% {
-      transform: scale(11);
-      opacity: 0;
-    }
-    100% {
-      transform: scale(20);
-      opacity: 0;
-    }
+    0% { transform: scale(1); opacity: 1; }
+    8% { transform: scale(1.45); opacity: 1; }
+    16% { transform: scale(2.11); opacity: 1; }
+    24% { transform: scale(3.08); opacity: 1; }
+    32% { transform: scale(4.47); opacity: 1; }
+    40% { transform: scale(6.5); opacity: 1; }
+    48% { transform: scale(9.46); opacity: 0.85; }
+    56% { transform: scale(13.75); opacity: 0.3; }
+    64% { transform: scale(20); opacity: 0; }
+    100% { transform: scale(20); opacity: 0; }
   }
 
   @keyframes ville {
-    0% {
-      transform: scale(0.05);
-      opacity: 0;
-    }
-    32% {
-      transform: scale(0.2);
-      opacity: 0;
-    }
-    52% {
-      transform: scale(0.62);
-      opacity: 1;
-    }
-    64% {
-      transform: scale(1);
-      opacity: 1;
-    }
-    100% {
-      transform: scale(1);
-      opacity: 1;
-    }
+    0% { transform: scale(0.05); opacity: 0; }
+    8% { transform: scale(0.0725); opacity: 0; }
+    16% { transform: scale(0.1055); opacity: 0; }
+    24% { transform: scale(0.154); opacity: 0; }
+    32% { transform: scale(0.2235); opacity: 0; }
+    40% { transform: scale(0.325); opacity: 0.1; }
+    48% { transform: scale(0.473); opacity: 0.6; }
+    56% { transform: scale(0.6875); opacity: 0.95; }
+    64% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
   }
 
   /* Le plan bascule à plat : il devient le sol sur lequel la rue se lève. */
   @keyframes plan {
     0%,
-    64% {
+    62% {
       transform: rotateX(0deg) scale(1);
       opacity: 1;
     }
-    84% {
-      transform: rotateX(64deg) translateY(8%) scale(1.14);
+    80% {
+      transform: rotateX(58deg) translateY(7%) scale(1.12);
       opacity: 1;
     }
-    94%,
+    92% {
+      transform: rotateX(74deg) translateY(13%) scale(1.26);
+      opacity: 0;
+    }
     100% {
-      transform: rotateX(76deg) translateY(14%) scale(1.3);
+      transform: rotateX(78deg) translateY(15%) scale(1.3);
       opacity: 0;
     }
   }
 
   @keyframes rue {
     0%,
-    76% {
+    72% {
       opacity: 0;
-      transform: scale(1.3);
+      transform: scale(1.22);
     }
-    93% {
+    90% {
       opacity: 1;
-      transform: scale(1.04);
+      transform: scale(1.03);
     }
     100% {
       opacity: 1;

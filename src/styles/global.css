@@ -193,6 +193,7 @@ img {
 
 .hero-titre span {
   font-style: italic;
+  color: var(--olive);
 }
 
 .hero-bas {
