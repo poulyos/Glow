@@ -1,0 +1,256 @@
+---
+/**
+ * Zoom de la France jusqu'au quartier, dessiné en SVG et animé en CSS.
+ * Les deux calques partagent le même point fixe — la position de Bordeaux —
+ * et leurs échelles progressent au même rythme, ce qui donne un zoom continu.
+ * Tant que le local n'est pas signé, le plan de quartier reste schématique.
+ */
+import { france } from '../data/france';
+
+const centre = france.bordeaux;
+
+// Trame de rues : deux faisceaux obliques qui se croisent sur le repère,
+// à la manière des cours bordelais.
+const faisceaux = [
+  { angle: 22, ecart: 82 },
+  { angle: 112, ecart: 104 },
+];
+
+const rues = faisceaux.flatMap(({ angle, ecart }) => {
+  const radians = (angle * Math.PI) / 180;
+  const [dx, dy] = [Math.cos(radians), Math.sin(radians)];
+  const [nx, ny] = [-dy, dx];
+
+  return Array.from({ length: 19 }, (_, i) => {
+    const decalage = (i - 9) * ecart;
+    const cx = centre.x + nx * decalage;
+    const cy = centre.y + ny * decalage;
+    return {
+      x1: cx - dx * 1500,
+      y1: cy - dy * 1500,
+      x2: cx + dx * 1500,
+      y2: cy + dy * 1500,
+    };
+  });
+});
+
+// Quelques îlots bâtis autour du repère, pour donner de la matière au quartier.
+const ilots = [
+  { x: -196, y: -150, w: 150, h: 96 },
+  { x: 54, y: -186, w: 118, h: 130 },
+  { x: -150, y: 66, w: 190, h: 84 },
+  { x: 92, y: 54, w: 96, h: 150 },
+];
+---
+
+<figure class="carte">
+  <div class="carte__cadre">
+    <svg
+      viewBox={france.viewBox}
+      preserveAspectRatio="xMidYMid meet"
+      role="img"
+      aria-label="Carte qui va de la France jusqu'au quartier de glow, à Bordeaux"
+    >
+      <g class="carte__france">
+        <path d={france.continent} />
+        <path d={france.corse} />
+        <circle class="carte__point" cx={centre.x} cy={centre.y} r="11" />
+      </g>
+
+      <g class="carte__ville">
+        <rect class="carte__sol" x="-500" y="-500" width="2000" height="2000" />
+
+        <g class="carte__rues">
+          {rues.map((rue) => <line x1={rue.x1} y1={rue.y1} x2={rue.x2} y2={rue.y2} />)}
+        </g>
+
+        <g class="carte__ilots">
+          {
+            ilots.map((ilot) => (
+              <rect
+                x={centre.x + ilot.x}
+                y={centre.y + ilot.y}
+                width={ilot.w}
+                height={ilot.h}
+              />
+            ))
+          }
+        </g>
+
+        {/* La Garonne et sa boucle : le port de la Lune. */}
+        <path
+          class="carte__fleuve"
+          d="M560 1040 C700 890, 772 740, 752 598 C734 462, 640 360, 584 242 C544 158, 518 60, 508 -40"
+        />
+
+        <circle class="carte__repere" cx={centre.x} cy={centre.y} r="34" />
+        <circle class="carte__point" cx={centre.x} cy={centre.y} r="13" />
+      </g>
+    </svg>
+  </div>
+
+  <figcaption class="carte__legende">
+    <span>DE LA FRANCE À BORDEAUX</span>
+    <span>ADRESSE EXACTE BIENTÔT ↗</span>
+  </figcaption>
+</figure>
+
+<style>
+  .carte {
+    margin: clamp(3rem, 6vw, 5rem) 0 0;
+  }
+
+  .carte__cadre {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(63, 21, 16, 0.25);
+    height: clamp(300px, 42vw, 480px);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Les traits gardent la même épaisseur à l'écran pendant tout le zoom. */
+  .carte__france path,
+  .carte__rues line,
+  .carte__repere {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .carte__france path {
+    fill: var(--cream);
+    stroke: var(--brown);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .carte__sol {
+    fill: var(--cream);
+  }
+
+  .carte__rues line {
+    stroke: var(--brown);
+    stroke-width: 1;
+    opacity: 0.35;
+  }
+
+  .carte__ilots rect {
+    fill: var(--olive);
+    opacity: 0.16;
+  }
+
+  /* Le fleuve suit l'échelle du plan, contrairement aux rues. */
+  .carte__fleuve {
+    fill: none;
+    stroke: var(--blue);
+    stroke-width: 112;
+  }
+
+  .carte__point {
+    fill: var(--terra);
+  }
+
+  .carte__repere {
+    fill: none;
+    stroke: var(--terra);
+    stroke-width: 2;
+  }
+
+  .carte__legende {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 12px;
+    font: 11px var(--mono);
+    letter-spacing: 0.06em;
+  }
+
+  /* Les deux calques tournent autour du même point : Bordeaux.
+     Sans animation, c'est l'état final qui s'affiche — le quartier. */
+  .carte__france,
+  .carte__ville {
+    transform-box: view-box;
+    transform-origin: 293.7px 633.7px;
+  }
+
+  .carte__france {
+    opacity: 0;
+  }
+
+  .carte--joue .carte__france {
+    animation: carte-france 3.6s cubic-bezier(0.6, 0.04, 0.35, 1) both;
+  }
+
+  .carte--joue .carte__ville {
+    animation: carte-ville 3.6s cubic-bezier(0.6, 0.04, 0.35, 1) both;
+  }
+
+  @keyframes carte-france {
+    0% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(5);
+      opacity: 1;
+    }
+    74% {
+      transform: scale(12);
+      opacity: 0;
+    }
+    100% {
+      transform: scale(26);
+      opacity: 0;
+    }
+  }
+
+  @keyframes carte-ville {
+    0% {
+      transform: scale(0.038);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(0.19);
+      opacity: 0;
+    }
+    76% {
+      transform: scale(0.63);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Visiteur qui a demandé moins d'animations : on montre directement le plan. */
+  @media (prefers-reduced-motion: reduce) {
+    .carte--joue .carte__france,
+    .carte--joue .carte__ville {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // L'animation se joue une seule fois, quand la carte entre dans l'écran.
+  const carte = document.querySelector('.carte');
+
+  if (carte && 'IntersectionObserver' in window) {
+    const observateur = new IntersectionObserver(
+      (entrees) => {
+        for (const entree of entrees) {
+          if (!entree.isIntersecting) continue;
+          entree.target.classList.add('carte--joue');
+          observateur.unobserve(entree.target);
+        }
+      },
+      { threshold: 0.4 }
+    );
+
+    observateur.observe(carte);
+  }
+</script>

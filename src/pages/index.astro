@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import CarteEspace from '../components/CarteEspace.astro';
 import Logotype from '../components/Logotype.astro';
+import CarteBordeaux from '../components/CarteBordeaux.astro';
 import { site, espaces } from '../data/site';
 
 // Le nombre d'espaces est écrit en toutes lettres, et suit la liste des espaces.
@@ -97,7 +98,7 @@ const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.an
         </p>
         <a class="btn btn-dark" href="#contact">Faire connaissance <span>↗</span></a>
       </div>
-      <Logotype class="place-mark" decoratif />
+      <CarteBordeaux />
     </div>
   </section>
 
