@@ -251,19 +251,6 @@ img {
   color: var(--cream);
 }
 
-/* Bouton de couleur : le bleu reprend celui de l'animation juste au-dessus. */
-.btn-bleu {
-  background: var(--blue);
-  border-color: var(--blue);
-}
-
-.btn-bleu:hover,
-.btn-bleu:focus-visible {
-  background: var(--brown);
-  border-color: var(--brown);
-  color: var(--cream);
-}
-
 .btn-dark {
   background: var(--brown);
   color: var(--cream);
