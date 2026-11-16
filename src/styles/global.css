@@ -75,8 +75,19 @@ img {
 
 /* --- En-tête ---------------------------------------------------- */
 
+.bandeau {
+  height: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--yellow) 0 25%,
+    var(--terra) 25% 50%,
+    var(--blue) 50% 75%,
+    var(--olive) 75%
+  );
+}
+
 .site-header {
-  height: 100px;
+  height: 88px;
   padding: 0 60px;
   display: flex;
   justify-content: space-between;
@@ -103,7 +114,7 @@ img {
 }
 
 .logo-mark {
-  width: 148px;
+  width: 124px;
 }
 
 .logo-tag {
@@ -135,7 +146,7 @@ img {
 /* --- Hero ------------------------------------------------------- */
 
 .hero {
-  padding: 45px 0 30px;
+  padding: 28px 0 24px;
 }
 
 .hero-top,
@@ -173,9 +184,9 @@ img {
 .hero-layout {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
-  gap: 75px;
+  gap: 64px;
   align-items: center;
-  padding: 60px 0;
+  padding: 40px 0;
 }
 
 .hero-title {
@@ -185,14 +196,14 @@ img {
 }
 
 .logo-big {
-  width: min(100%, 540px);
+  width: min(100%, 372px);
 }
 
 .baseline-big {
   display: block;
-  font: 18px var(--mono);
+  font: 15px var(--mono);
   letter-spacing: 0.06em;
-  margin: 28px 0 0 65px;
+  margin: 20px 0 0 46px;
 }
 
 .hero-intro {
@@ -245,7 +256,7 @@ img {
 }
 
 .hero-visual {
-  height: clamp(300px, 38vw, 460px);
+  height: clamp(320px, 41vw, 500px);
   position: relative;
   overflow: hidden;
   background: var(--blue);
@@ -781,8 +792,8 @@ img {
 
 @media (max-width: 620px) {
   .shell { width: calc(100% - 40px); }
-  .site-header { height: 78px; padding: 0 20px; }
-  .logo-mark { width: 116px; }
+  .site-header { height: 72px; padding: 0 20px; }
+  .logo-mark { width: 102px; }
   .logo-tag { font-size: 9px; margin-top: 8px; }
   .menu-btn {
     display: flex;
@@ -796,7 +807,7 @@ img {
   .main-nav {
     display: none;
     position: absolute;
-    top: 78px;
+    top: 72px;
     left: 0;
     right: 0;
     background: var(--cream);
@@ -811,11 +822,11 @@ img {
   .hero { padding-top: 28px; }
   .hero-top { font-size: 9px; }
   .hero-layout { grid-template-columns: 1fr; gap: 30px; padding: 48px 0 35px; }
-  .logo-big { width: min(100%, 330px); }
-  .baseline-big { font-size: 13px; margin: 20px 0 0 45px; }
+  .logo-big { width: min(100%, 248px); }
+  .baseline-big { font-size: 12px; margin: 14px 0 0 32px; }
   .hero-intro { padding-left: 20px; }
   .hero-intro p { font-size: 18px; }
-  .hero-visual { height: 260px; }
+  .hero-visual { height: 250px; }
   .visual-caption { font-size: 8px; }
   .hero-foot { font-size: 9px; }
 
