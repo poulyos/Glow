@@ -1,22 +1,29 @@
 ---
 /**
- * Zoom de la France jusqu'au quartier, dessiné en SVG et animé en CSS.
- * Les deux calques partagent le même point fixe — la position de Bordeaux —
- * et leurs échelles progressent au même rythme, ce qui donne un zoom continu.
- * Tant que le local n'est pas signé, le plan de quartier reste schématique.
+ * Zoom continu de la France jusqu'à une rue, en trois temps :
+ * le pays, le plan du quartier, puis la rue en perspective.
+ *
+ * Les deux premiers calques partagent le même point fixe — la position de
+ * Bordeaux — et leurs échelles progressent au même rythme, ce qui donne
+ * l'impression d'un seul mouvement. Le plan bascule ensuite à plat, comme un
+ * sol, et la rue se lève à sa place.
+ *
+ * La rue est fictive, et le restera tant que le local n'est pas signé.
  */
 import { france } from '../data/france';
+import logoBrut from '../assets/logo-glow.svg?raw';
 
 const centre = france.bordeaux;
+const logoPath = logoBrut.match(/ d="([^"]+)"/)![1];
+const logoViewBox = logoBrut.match(/viewBox="([^"]+)"/)![1];
 
-// Trame de rues : deux faisceaux obliques qui se croisent sur le repère,
-// à la manière des cours bordelais.
-const faisceaux = [
+/* --- Le plan du quartier ------------------------------------------------ */
+
+// Deux faisceaux obliques qui se croisent sur le repère, comme les cours bordelais.
+const rues = [
   { angle: 22, ecart: 82 },
   { angle: 112, ecart: 104 },
-];
-
-const rues = faisceaux.flatMap(({ angle, ecart }) => {
+].flatMap(({ angle, ecart }) => {
   const radians = (angle * Math.PI) / 180;
   const [dx, dy] = [Math.cos(radians), Math.sin(radians)];
   const [nx, ny] = [-dy, dx];
@@ -34,23 +41,123 @@ const rues = faisceaux.flatMap(({ angle, ecart }) => {
   });
 });
 
-// Quelques îlots bâtis autour du repère, pour donner de la matière au quartier.
 const ilots = [
   { x: -196, y: -150, w: 150, h: 96 },
   { x: 54, y: -186, w: 118, h: 130 },
   { x: -150, y: 66, w: 190, h: 84 },
   { x: 92, y: 54, w: 96, h: 150 },
 ];
+
+/* --- La rue en perspective ---------------------------------------------- */
+
+// Perspective à un point de fuite : tout ce qui s'éloigne converge vers lui.
+const VUE = { largeur: 1600, hauteur: 640 };
+const FUITE = { x: 740, y: 286 };
+const FOCALE = 780;
+const OEIL = 1.7; // hauteur du regard au-dessus de la chaussée
+const DEMI_RUE = 6;
+const TROTTOIR = 1.3;
+const FOND = 34; // profondeur de la façade qui ferme la rue
+
+/** Projette un point du monde (x latéral, y vers le bas, z profondeur) sur l'image. */
+const p = (x: number, y: number, z: number) => ({
+  x: +(FUITE.x + (x * FOCALE) / z).toFixed(1),
+  y: +(FUITE.y + (y * FOCALE) / z).toFixed(1),
+});
+
+const quad = (...points: { x: number; y: number }[]) =>
+  points.map((pt) => `${pt.x},${pt.y}`).join(' ');
+
+// Tranches de profondeur en progression géométrique : à l'image, elles
+// paraissent régulières.
+const profondeurs = [3.4];
+while (profondeurs[profondeurs.length - 1] < FOND) {
+  profondeurs.push(Math.min(+(profondeurs[profondeurs.length - 1] * 1.33).toFixed(2), FOND));
+}
+
+const hauteurImmeuble = (cote: number, i: number) =>
+  8.2 + 3.2 * Math.abs(Math.sin(i * 1.9 + (cote > 0 ? 1.1 : 0)));
+
+const murs = [-1, 1].flatMap((cote) =>
+  profondeurs.slice(0, -1).map((proche, i) => {
+    const loin = profondeurs[i + 1];
+    const x = cote * DEMI_RUE;
+    const haut = OEIL - hauteurImmeuble(cote, i);
+
+    return {
+      facade: quad(p(x, OEIL, proche), p(x, OEIL, loin), p(x, haut, loin), p(x, haut, proche)),
+      // Lignes d'étage : elles donnent le rythme des façades sans dessiner de fenêtres.
+      etages: [1, 2, 3]
+        .map((n) => OEIL - n * 2.7)
+        .filter((y) => y > haut)
+        .map((y) => ({ a: p(x, y, proche), b: p(x, y, loin) })),
+    };
+  })
+);
+
+const chaussee = quad(
+  p(-DEMI_RUE + TROTTOIR, OEIL, profondeurs[0]),
+  p(DEMI_RUE - TROTTOIR, OEIL, profondeurs[0]),
+  p(DEMI_RUE - TROTTOIR, OEIL, FOND),
+  p(-DEMI_RUE + TROTTOIR, OEIL, FOND)
+);
+
+const trottoirs = [-1, 1].map((cote) =>
+  quad(
+    p(cote * DEMI_RUE, OEIL, profondeurs[0]),
+    p(cote * (DEMI_RUE - TROTTOIR), OEIL, profondeurs[0]),
+    p(cote * (DEMI_RUE - TROTTOIR), OEIL, FOND),
+    p(cote * DEMI_RUE, OEIL, FOND)
+  )
+);
+
+// La façade du fond est parallèle à l'image : c'est un rectangle, donc le
+// logotype s'y pose droit et reste lisible.
+const HAUTEUR_FOND = 9.6;
+const fond = {
+  x: p(-DEMI_RUE, OEIL, FOND).x,
+  y: p(0, OEIL - HAUTEUR_FOND, FOND).y,
+  largeur: +(p(DEMI_RUE, OEIL, FOND).x - p(-DEMI_RUE, OEIL, FOND).x).toFixed(1),
+  hauteur: +(p(0, OEIL, FOND).y - p(0, OEIL - HAUTEUR_FOND, FOND).y).toFixed(1),
+};
+
+const dans = (gx: number, gy: number, gl: number, gh: number) => ({
+  x: +(fond.x + fond.largeur * gx).toFixed(1),
+  y: +(fond.y + fond.hauteur * gy).toFixed(1),
+  width: +(fond.largeur * gl).toFixed(1),
+  height: +(fond.hauteur * gh).toFixed(1),
+});
+
+// L'enseigne est taillée sur le logotype, pour qu'il la remplisse vraiment :
+// une boîte trop large le laisserait flotter au milieu, réduit par sa marge.
+const [, , logoLargeur, logoHauteur] = logoViewBox.split(' ').map(Number);
+const ratioLogo = logoLargeur / logoHauteur;
+
+const bandeau = { hauteur: fond.hauteur * 0.34, y: fond.y + fond.hauteur * 0.12 };
+const logoH = bandeau.hauteur * 0.66;
+const logoL = logoH * ratioLogo;
+
+const enseigne = {
+  x: +(fond.x + (fond.largeur - logoL * 1.34) / 2).toFixed(1),
+  y: +bandeau.y.toFixed(1),
+  width: +(logoL * 1.34).toFixed(1),
+  height: +bandeau.hauteur.toFixed(1),
+};
+
+const logo = {
+  x: +(fond.x + (fond.largeur - logoL) / 2).toFixed(1),
+  y: +(bandeau.y + (bandeau.hauteur - logoH) / 2).toFixed(1),
+  width: +logoL.toFixed(1),
+  height: +logoH.toFixed(1),
+};
+const store = dans(0.3, 0.62, 0.4, 0.06);
+const porte = dans(0.42, 0.68, 0.16, 0.32);
+const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 ---
 
-<figure class="carte">
-  <div class="carte__cadre">
-    <svg
-      viewBox={france.viewBox}
-      preserveAspectRatio="xMidYMid meet"
-      role="img"
-      aria-label="Carte qui va de la France jusqu'au quartier de glow, à Bordeaux"
-    >
+<div class="carte">
+  <div class="carte__plan">
+    <svg viewBox={france.viewBox} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g class="carte__france">
         <path d={france.continent} />
         <path d={france.corse} />
@@ -67,12 +174,7 @@ const ilots = [
         <g class="carte__ilots">
           {
             ilots.map((ilot) => (
-              <rect
-                x={centre.x + ilot.x}
-                y={centre.y + ilot.y}
-                width={ilot.w}
-                height={ilot.h}
-              />
+              <rect x={centre.x + ilot.x} y={centre.y + ilot.y} width={ilot.w} height={ilot.h} />
             ))
           }
         </g>
@@ -89,22 +191,55 @@ const ilots = [
     </svg>
   </div>
 
-  <figcaption class="carte__legende">
-    <span>DE LA FRANCE À BORDEAUX</span>
-    <span>ADRESSE EXACTE BIENTÔT ↗</span>
-  </figcaption>
-</figure>
+  <div class="carte__rue">
+    <svg
+      viewBox={`0 0 ${VUE.largeur} ${VUE.hauteur}`}
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label="Vue d'une rue imaginée, avec la devanture de glow au fond"
+    >
+      <polygon class="rue__chaussee" points={chaussee} />
+      {trottoirs.map((bande) => <polygon class="rue__trottoir" points={bande} />)}
+
+      <g class="rue__murs">
+        {
+          murs.map((mur) => (
+            <g>
+              <polygon points={mur.facade} />
+              {mur.etages.map((etage) => (
+                <line x1={etage.a.x} y1={etage.a.y} x2={etage.b.x} y2={etage.b.y} />
+              ))}
+            </g>
+          ))
+        }
+      </g>
+
+      <g class="rue__devanture">
+        <rect x={fond.x} y={fond.y} width={fond.largeur} height={fond.hauteur} />
+        <rect class="rue__enseigne" {...enseigne} />
+        <svg {...logo} viewBox={logoViewBox}>
+          <path d={logoPath} />
+        </svg>
+        {vitrines.map((vitrine) => <rect class="rue__vitrine" {...vitrine} />)}
+        <rect class="rue__store" {...store} />
+        <rect class="rue__porte" {...porte} />
+      </g>
+    </svg>
+  </div>
+</div>
 
 <style>
   .carte {
-    margin: clamp(3rem, 6vw, 5rem) 0 0;
+    position: absolute;
+    inset: 0;
+    background: var(--blue);
+    perspective: 1400px;
   }
 
-  .carte__cadre {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid rgba(63, 21, 16, 0.25);
-    height: clamp(300px, 42vw, 480px);
+  .carte__plan,
+  .carte__rue {
+    position: absolute;
+    inset: 0;
   }
 
   svg {
@@ -112,6 +247,8 @@ const ilots = [
     width: 100%;
     height: 100%;
   }
+
+  /* --- Le pays et le plan --- */
 
   /* Les traits gardent la même épaisseur à l'écran pendant tout le zoom. */
   .carte__france path,
@@ -159,77 +296,169 @@ const ilots = [
     stroke-width: 2;
   }
 
-  .carte__legende {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 12px;
-    font: 11px var(--mono);
-    letter-spacing: 0.06em;
+  /* --- La rue --- */
+
+  .rue__chaussee {
+    fill: var(--brown);
+    opacity: 0.22;
   }
 
-  /* Les deux calques tournent autour du même point : Bordeaux.
-     Sans animation, c'est l'état final qui s'affiche — le quartier. */
+  .rue__trottoir {
+    fill: var(--cream);
+    opacity: 0.55;
+  }
+
+  .rue__murs polygon {
+    fill: var(--cream);
+    stroke: var(--brown);
+    stroke-width: 1.2;
+    stroke-linejoin: round;
+  }
+
+  .rue__murs line {
+    stroke: var(--brown);
+    stroke-width: 0.8;
+    opacity: 0.4;
+  }
+
+  .rue__devanture > rect:first-child {
+    fill: var(--cream);
+    stroke: var(--brown);
+    stroke-width: 1.4;
+  }
+
+  .rue__enseigne {
+    fill: var(--brown);
+  }
+
+  .rue__devanture svg path {
+    fill: var(--cream);
+  }
+
+  .rue__vitrine {
+    fill: var(--blue);
+    opacity: 0.7;
+  }
+
+  .rue__store {
+    fill: var(--terra);
+  }
+
+  .rue__porte {
+    fill: var(--brown);
+  }
+
+  /* --- Le mouvement ---
+     Sans animation, c'est l'état final qui s'affiche : la rue. */
+
   .carte__france,
   .carte__ville {
     transform-box: view-box;
     transform-origin: 293.7px 633.7px;
   }
 
-  .carte__france {
+  .carte__plan {
     opacity: 0;
   }
 
+  .carte--joue .carte__plan {
+    animation: plan 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
+  }
+
   .carte--joue .carte__france {
-    animation: carte-france 3.6s cubic-bezier(0.6, 0.04, 0.35, 1) both;
+    animation: pays 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
   }
 
   .carte--joue .carte__ville {
-    animation: carte-ville 3.6s cubic-bezier(0.6, 0.04, 0.35, 1) both;
+    animation: ville 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
   }
 
-  @keyframes carte-france {
+  .carte--joue .carte__rue {
+    animation: rue 4.8s cubic-bezier(0.55, 0.05, 0.3, 1) 0.4s both;
+  }
+
+  @keyframes pays {
     0% {
       transform: scale(1);
       opacity: 1;
     }
-    50% {
-      transform: scale(5);
+    32% {
+      transform: scale(4);
       opacity: 1;
     }
-    74% {
-      transform: scale(12);
+    50% {
+      transform: scale(11);
       opacity: 0;
     }
     100% {
-      transform: scale(26);
+      transform: scale(20);
       opacity: 0;
     }
   }
 
-  @keyframes carte-ville {
+  @keyframes ville {
     0% {
-      transform: scale(0.038);
+      transform: scale(0.05);
       opacity: 0;
     }
-    50% {
-      transform: scale(0.19);
+    32% {
+      transform: scale(0.2);
       opacity: 0;
     }
+    52% {
+      transform: scale(0.62);
+      opacity: 1;
+    }
+    64% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Le plan bascule à plat : il devient le sol sur lequel la rue se lève. */
+  @keyframes plan {
+    0%,
+    64% {
+      transform: rotateX(0deg) scale(1);
+      opacity: 1;
+    }
+    84% {
+      transform: rotateX(64deg) translateY(8%) scale(1.14);
+      opacity: 1;
+    }
+    94%,
+    100% {
+      transform: rotateX(76deg) translateY(14%) scale(1.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes rue {
+    0%,
     76% {
-      transform: scale(0.63);
+      opacity: 0;
+      transform: scale(1.3);
+    }
+    93% {
       opacity: 1;
+      transform: scale(1.04);
     }
     100% {
-      transform: scale(1);
       opacity: 1;
+      transform: scale(1);
     }
   }
 
-  /* Visiteur qui a demandé moins d'animations : on montre directement le plan. */
+  /* Visiteur qui a demandé moins d'animations : on montre directement la rue. */
   @media (prefers-reduced-motion: reduce) {
+    .carte--joue .carte__plan,
     .carte--joue .carte__france,
-    .carte--joue .carte__ville {
+    .carte--joue .carte__ville,
+    .carte--joue .carte__rue {
       animation: none;
     }
   }
