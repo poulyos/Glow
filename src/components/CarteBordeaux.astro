@@ -78,7 +78,10 @@ const avenues = [
 
 // Perspective à un point de fuite : tout ce qui s'éloigne converge vers lui.
 const VUE = { largeur: 1600, hauteur: 640 };
-const FUITE = { x: 740, y: 286 };
+// Le point de fuite est placé pour que la devanture — le sujet — tombe au
+// centre du cadre. Le rognage de l'image est symétrique, donc le centre du
+// repère est toujours le centre de ce qu'on voit.
+const FUITE = { x: 800, y: 364 };
 const FOCALE = 780;
 const OEIL = 1.7; // hauteur du regard au-dessus de la chaussée
 const DEMI_RUE = 6;
@@ -318,7 +321,7 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   .carte__porte {
     position: absolute;
     left: 50%;
-    top: 63%;
+    top: 74%;
     z-index: 2;
     transform: translateX(-50%);
     background: var(--cream);
