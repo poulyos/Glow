@@ -26,7 +26,12 @@ const { titre, description, noindex = false } = Astro.props;
   </head>
   <body>
     <a class="evitement" href="#contenu">Aller au contenu</a>
-    <div class="bandeau"></div>
+    <div class="bandeau" aria-hidden="true">
+      <span data-teinte="jaune"></span>
+      <span data-teinte="terra"></span>
+      <span data-teinte="bleu"></span>
+      <span data-teinte="olive"></span>
+    </div>
     <Header />
     <main id="contenu">
       <slot />

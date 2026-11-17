@@ -26,7 +26,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 90px;
+  scroll-padding-top: 96px;
 }
 
 body {
@@ -77,14 +77,13 @@ img {
 /* --- En-tête ---------------------------------------------------- */
 
 .bandeau {
+  display: flex;
   height: 6px;
-  background: linear-gradient(
-    90deg,
-    var(--yellow) 0 25%,
-    var(--terra) 25% 50%,
-    var(--blue) 50% 75%,
-    var(--olive) 75%
-  );
+}
+
+.bandeau span {
+  flex: 1;
+  background: var(--teinte);
 }
 
 /* L'en-tête suit la page : elle reste accessible pendant tout le défilement. */
@@ -98,7 +97,7 @@ img {
 
 /* Son contenu est calé sur la même colonne que le reste de la page. */
 .entete {
-  height: 88px;
+  height: 92px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -107,7 +106,7 @@ img {
 .logo {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   line-height: 1;
 }
 
@@ -120,13 +119,13 @@ img {
 }
 
 .logo-mark {
-  width: 112px;
+  width: 124px;
 }
 
 .logo-tag {
-  font: 11px var(--mono);
+  font: 9.5px var(--mono);
   letter-spacing: 0.04em;
-  margin: 8px 0 0 18px;
+  margin: 7px 0 0;
 }
 
 .main-nav {
@@ -827,7 +826,8 @@ img {
 @media (max-width: 620px) {
   .shell { width: calc(100% - 40px); }
   .entete { height: 72px; }
-  .logo-mark { width: 92px; }
+  .logo-mark { width: 96px; }
+  .logo-tag { font-size: 9px; }
   .logo-tag { font-size: 9px; margin-top: 8px; }
   .menu-btn {
     display: flex;
