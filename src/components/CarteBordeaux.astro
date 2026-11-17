@@ -191,7 +191,7 @@ const porte = dans(0.42, 0.68, 0.16, 0.32);
 const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
 ---
 
-<button type="button" class="carte" aria-label="Rejouer l'animation">
+<div class="carte">
   <div class="carte__plan">
     <svg viewBox={cadre} preserveAspectRatio="xMidYMid meet" aria-hidden="true">
       <g class="carte__france">
@@ -285,27 +285,37 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     </svg>
   </div>
 
-  <span class="carte__rejouer" aria-hidden="true">↻ REJOUER</span>
-</button>
+  {/* Toute la surface mène aux espaces : à la fin du zoom, on entre chez glow. */}
+  <a class="carte__entrer" href="#spaces" aria-label="Descendre aux espaces"></a>
+
+  <button type="button" class="carte__rejouer">↻ REJOUER</button>
+</div>
 
 <style>
   .carte {
     position: absolute;
     inset: 0;
-    padding: 0;
-    border: 0;
     background: var(--blue);
     perspective: 1400px;
-    cursor: pointer;
-    font: inherit;
-    color: inherit;
   }
 
-  /* Le rappel n'apparaît qu'au survol ou au clavier : il ne gêne pas le dessin. */
+  /* Lien étiré sur toute la surface du cadre. */
+  .carte__entrer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  /* Le rappel passe au-dessus du lien, et n'apparaît qu'au survol ou au clavier. */
   .carte__rejouer {
     position: absolute;
     left: 18px;
     top: 16px;
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
     font: 11px var(--mono);
     letter-spacing: 0.12em;
     color: var(--brown);
@@ -314,8 +324,8 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   }
 
   .carte:hover .carte__rejouer,
-  .carte:focus-visible .carte__rejouer {
-    opacity: 0.75;
+  .carte__rejouer:focus-visible {
+    opacity: 0.8;
   }
 
   .carte__plan,
@@ -609,8 +619,9 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   // L'animation se joue une seule fois, quand la carte entre dans l'écran.
   const carte = document.querySelector('.carte');
 
-  // Un clic rejoue l'animation depuis le début.
-  carte?.addEventListener('click', () => {
+  // Le bouton du coin rejoue l'animation depuis le début.
+  document.querySelector('.carte__rejouer')?.addEventListener('click', () => {
+    if (!carte) return;
     carte.classList.remove('carte--joue');
     void (carte as HTMLElement).offsetWidth; // force le recalcul, sinon rien ne repart
     carte.classList.add('carte--joue');
