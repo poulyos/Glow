@@ -87,16 +87,21 @@ img {
   );
 }
 
+/* L'en-tête suit la page : elle reste accessible pendant tout le défilement. */
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+  background: var(--cream);
+}
+
+/* Son contenu est calé sur la même colonne que le reste de la page. */
+.entete {
   height: 88px;
-  padding: 0 60px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--line);
-  position: relative;
-  z-index: 10;
-  background: var(--cream);
 }
 
 .logo {
@@ -115,18 +120,19 @@ img {
 }
 
 .logo-mark {
-  width: 124px;
+  width: 112px;
 }
 
 .logo-tag {
   font: 11px var(--mono);
   letter-spacing: 0.04em;
-  margin: 10px 0 0 20px;
+  margin: 8px 0 0 18px;
 }
 
 .main-nav {
   display: flex;
-  gap: 42px;
+  align-items: center;
+  gap: 34px;
 }
 
 .main-nav a {
@@ -138,6 +144,23 @@ img {
 
 .main-nav a:hover {
   color: var(--olive);
+}
+
+.main-nav a[aria-current='page'] {
+  border-bottom: 1px solid currentColor;
+}
+
+/* Le contact est l'action du site : il se détache des deux autres liens. */
+.main-nav .nav-cta {
+  padding: 11px 17px;
+  border: 1px solid currentColor;
+}
+
+.main-nav .nav-cta:hover,
+.main-nav .nav-cta:focus-visible {
+  background: var(--brown);
+  border-color: var(--brown);
+  color: var(--cream);
 }
 
 .menu-btn {
@@ -803,8 +826,8 @@ img {
 
 @media (max-width: 620px) {
   .shell { width: calc(100% - 40px); }
-  .site-header { height: 72px; padding: 0 20px; }
-  .logo-mark { width: 102px; }
+  .entete { height: 72px; }
+  .logo-mark { width: 92px; }
   .logo-tag { font-size: 9px; margin-top: 8px; }
   .menu-btn {
     display: flex;
@@ -829,6 +852,7 @@ img {
   }
   .main-nav.open { display: flex; }
   .main-nav a { font-size: 14px; }
+  .main-nav .nav-cta { align-self: flex-start; }
 
   .hero { padding-top: 28px; }
   .hero-top { font-size: 11px; }

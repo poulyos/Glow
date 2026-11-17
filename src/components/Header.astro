@@ -1,18 +1,40 @@
 ---
 import Logo from './Logo.astro';
+import { cheminPublic } from '../utils/chemin';
+
+const chemin = cheminPublic(Astro.url.pathname);
+
+// Les sections vivent sur l'accueil ; « Les espaces » signale en plus qu'on est
+// sur l'une de leurs pages.
+const liens = [
+  { href: '/#spaces', libelle: 'Les espaces', prefixe: '/espaces' },
+  { href: '/#place', libelle: 'Le lieu' },
+];
 ---
 
 <header class="site-header">
-  <Logo />
-  <nav class="main-nav" id="nav" aria-label="Navigation principale">
-    <a href="/#spaces">Les espaces</a>
-    <a href="/#place">Le lieu</a>
-    <a href="/#contact">Contact <span class="arrow">↗</span></a>
-  </nav>
-  <button class="menu-btn" aria-label="Afficher le menu" aria-expanded="false">
-    <span></span>
-    <span></span>
-  </button>
+  <div class="shell entete">
+    <Logo />
+
+    <nav class="main-nav" id="nav" aria-label="Navigation principale">
+      {
+        liens.map(({ href, libelle, prefixe }) => (
+          <a
+            href={href}
+            aria-current={prefixe && chemin.startsWith(prefixe) ? 'page' : undefined}
+          >
+            {libelle}
+          </a>
+        ))
+      }
+      <a class="nav-cta" href="/#contact">Contact <span>↗</span></a>
+    </nav>
+
+    <button class="menu-btn" aria-label="Afficher le menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+    </button>
+  </div>
 </header>
 
 <script>
