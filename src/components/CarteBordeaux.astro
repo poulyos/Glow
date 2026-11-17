@@ -288,6 +288,15 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   {/* Toute la surface mène aux espaces : à la fin du zoom, on entre chez glow. */}
   <a class="carte__entrer" href="#spaces" aria-label="Descendre aux espaces"></a>
 
+  {/* L'invitation, elle, ne paraît qu'une fois la rue arrivée. */}
+  <a
+    class="carte__porte btn"
+    href="#spaces"
+    aria-label="Pousser la porte : voir les espaces"
+  >
+    Pousser la porte <span>↓</span>
+  </a>
+
   <button type="button" class="carte__rejouer">↻ REJOUER</button>
 </div>
 
@@ -304,6 +313,22 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     position: absolute;
     inset: 0;
     z-index: 1;
+  }
+
+  .carte__porte {
+    position: absolute;
+    left: 50%;
+    top: 63%;
+    z-index: 2;
+    transform: translateX(-50%);
+    background: var(--cream);
+    white-space: nowrap;
+  }
+
+  .carte__porte:hover,
+  .carte__porte:focus-visible {
+    background: var(--brown);
+    color: var(--cream);
   }
 
   /* Le rappel passe au-dessus du lien, et n'apparaît qu'au survol ou au clavier. */
@@ -543,6 +568,22 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     animation: rue 4.8s cubic-bezier(0.2, 0, 0.2, 1) 0.4s both;
   }
 
+  .carte--joue .carte__porte {
+    animation: porte 4.8s cubic-bezier(0.2, 0, 0.2, 1) 0.4s both;
+  }
+
+  @keyframes porte {
+    0%,
+    88% {
+      opacity: 0;
+      transform: translate(-50%, 12px);
+    }
+    100% {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
   @keyframes pays {
     0%,
     12% { transform: scale(1); opacity: 1; }
@@ -609,7 +650,8 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     .carte--joue .carte__plan,
     .carte--joue .carte__france,
     .carte--joue .carte__ville,
-    .carte--joue .carte__rue {
+    .carte--joue .carte__rue,
+    .carte--joue .carte__porte {
       animation: none;
     }
   }
