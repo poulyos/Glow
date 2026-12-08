@@ -1,0 +1,43 @@
+name: Deploy
+
+# Chaque push sur master met le site à jour sur le serveur.
+# Le détail de ce qui se passe côté serveur est dans /opt/docker/bin/deploy-glow.sh,
+# que cette clé SSH est la seule chose autorisée à lancer (commande forcée).
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-glow
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      # On compile ici d'abord. Si le build casse, l'étape suivante n'a pas lieu
+      # et le serveur garde la version précédente, intacte.
+      - name: Vérifier que le site compile
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Déployer sur le serveur
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          KNOWN_HOST: "212.227.197.121 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEwO4Q+RgwG4Pr3GCSC1atXoQKnYjdANkGg0tY6TfHZf"
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o UserKnownHostsFile=~/.ssh/known_hosts "$DEPLOY_USER@$DEPLOY_HOST"

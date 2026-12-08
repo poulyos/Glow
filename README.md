@@ -141,8 +141,38 @@ sudo docker compose -f /opt/docker/sites/glow/docker-compose.yml up -d
 Node n'est pas installé sur l'hôte et n'a pas à l'être : `deploy-glow.sh`
 compile dans un conteneur `node:22-alpine` jetable.
 
-Ensuite, chaque mise en ligne tient en une commande, à brancher sur un webhook
-GitHub ou une tâche cron :
+### Déploiement automatique
+
+Un push sur `master` met le site à jour tout seul, via
+`.github/workflows/deploy.yml`. Le workflow compile d'abord le site chez GitHub :
+si le build casse, il s'arrête là et le serveur garde la version précédente.
+S'il passe, il se connecte en SSH, et c'est tout — la clé n'a pas le droit de
+choisir ce qu'elle exécute.
+
+Côté serveur, cette clé est enfermée dans une commande forcée, dans
+`/home/ehrha/.ssh/authorized_keys` :
+
+```
+restrict,command="sudo -n /opt/docker/bin/deploy-glow.sh" ssh-ed25519 AAAA… github-actions-glow
+```
+
+`restrict` coupe les redirections de ports, l'agent et le pty ; `command=`
+remplace toute commande demandée par le script de déploiement. Le `sudo` est
+nécessaire parce que la compilation passe par Docker, et que `ehrha` n'est pas
+dans le groupe `docker` — volontairement. Il est autorisé sans mot de passe pour
+ce seul script, par `/etc/sudoers.d/deploy-glow` :
+
+```
+ehrha ALL=(root) NOPASSWD: /opt/docker/bin/deploy-glow.sh
+```
+
+Trois secrets à renseigner dans *Settings → Secrets and variables → Actions* du
+dépôt : `DEPLOY_SSH_KEY` (la clé privée, en entier), `DEPLOY_HOST` (l'IP du VPS)
+et `DEPLOY_USER` (`ehrha`). L'empreinte du serveur est écrite en clair dans le
+workflow, pas récupérée à la volée : sans ça le déploiement accepterait
+n'importe quel serveur se présentant à cette adresse.
+
+Et à la main, si besoin :
 
 ```bash
 sudo /opt/docker/bin/deploy-glow.sh
@@ -182,6 +212,11 @@ Bloquant, parce que sans ça le site n'a pas d'adresse :
       `glowbordeaux.fr` : canoniques, sitemap, Open Graph. Et ce dépôt est
       public, donc le nom est lisible par n'importe qui.
 
+Avant que le déploiement automatique ne fonctionne :
+
+- [ ] Coller les trois secrets `DEPLOY_SSH_KEY`, `DEPLOY_HOST` et `DEPLOY_USER`
+      dans *Settings → Secrets and variables → Actions* du dépôt
+
 Bloquant, parce que la loi l'exige :
 
 - [ ] Raison sociale, forme juridique, SIRET, directeur de la publication
@@ -193,7 +228,8 @@ Bloquant, parce que la loi l'exige :
 
 - [ ] Confirmer ou retirer la `focus room` — publier une page puis la supprimer
       coûte une URL indexée qui tombe en 404
-- [ ] Basculer le contact sur `contact@glowbordeaux.fr` (MX Plan OVH déjà payé)
+- [ ] Basculer le contact sur `contact@glowbordeaux.fr` — suppose une offre
+      e-mail chez le registrar ; en attendant, l'adresse affichée est un gmail
 
 Dès que connu :
 
