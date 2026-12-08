@@ -1,0 +1,23 @@
+# Le conteneur qui sert le site. À copier sur le serveur dans
+# /opt/docker/sites/glow/docker-compose.yml, à côté du clone `src`.
+#
+# Le conteneur n'ouvre aucun port sur l'hôte : il n'est joignable que par Caddy,
+# sur le réseau `proxy`, comme les autres sites de la machine.
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    container_name: glow-web
+    restart: unless-stopped
+    volumes:
+      # On monte la racine du dépôt, pas `dist` : chaque compilation recrée le
+      # dossier `dist`, ce qui changerait son inode et casserait un montage
+      # pointant directement dessus. nginx va chercher /srv/dist à l'intérieur.
+      - ./src:/srv:ro
+      - ./src/deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

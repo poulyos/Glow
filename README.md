@@ -106,50 +106,81 @@ dizaines de fois dans le texte de chaque page, ce qui brouillerait le
 référencement. Dès qu'une vraie photo remplace l'image, retirer `<Filigrane />`
 de `CarteEspace.astro` et de `src/pages/espaces/[slug].astro`.
 
-## Déploiement (VPS)
+## Déploiement (VPS IONOS)
 
-Le site est 100 % statique : il suffit de servir `dist/`. Adresse officielle :
-**https://glowbordeaux.fr** — `www` et le `.com` y sont redirigés en 301.
-Hébergement : **IONOS**.
+Le site est 100 % statique : il suffit de servir `dist/`. Adresse officielle
+prévue : **https://glowbordeaux.fr** — `www` et le `.com` y seront redirigés
+en 301.
 
-Trois fichiers sont fournis dans [`deploy/`](deploy/) :
+Le serveur tourne **entièrement en Docker** : un conteneur Caddy fait le reverse
+proxy et le HTTPS pour tous les sites de la machine, devant un conteneur nginx
+par site. Glow suit la convention déjà en place pour les autres sites.
 
-| Fichier | Rôle |
+| Sur le serveur | Vient de |
 | --- | --- |
-| `glowbordeaux.fr.conf` | vhost Nginx : redirections, URLs sans `.html`, cache, gzip |
-| `en-tetes-securite.conf` | en-têtes de sécurité, inclus par le vhost |
-| `deploy.sh` | à lancer sur le VPS : `git pull`, `npm ci`, `npm run build`, publication |
+| `/opt/docker/sites/glow/src` | clone de ce dépôt |
+| `/opt/docker/sites/glow/docker-compose.yml` | `deploy/docker-compose.yml` |
+| `/opt/docker/caddy/sites/glow.caddy` | `deploy/glow.caddy` |
+| `/opt/docker/bin/deploy-glow.sh` | `deploy/deploy-glow.sh` |
+
+`deploy/nginx.conf` n'est pas copié : il est monté directement depuis le clone,
+donc versionné avec le reste.
 
 Mise en place, une fois :
 
 ```bash
-git clone <dépôt> /srv/glow
-cp /srv/glow/deploy/en-tetes-securite.conf /etc/nginx/snippets/glow-securite.conf
-cp /srv/glow/deploy/glowbordeaux.fr.conf /etc/nginx/sites-available/
-ln -s /etc/nginx/sites-available/glowbordeaux.fr.conf /etc/nginx/sites-enabled/
-certbot --nginx -d glowbordeaux.fr -d www.glowbordeaux.fr \
-                -d glowbordeaux.com -d www.glowbordeaux.com
-nginx -t && systemctl reload nginx
+sudo mkdir -p /opt/docker/sites/glow
+sudo git clone https://github.com/poulyos/Glow.git /opt/docker/sites/glow/src
+sudo cp /opt/docker/sites/glow/src/deploy/docker-compose.yml /opt/docker/sites/glow/
+sudo cp /opt/docker/sites/glow/src/deploy/deploy-glow.sh /opt/docker/bin/
+sudo chmod +x /opt/docker/bin/deploy-glow.sh
+sudo /opt/docker/bin/deploy-glow.sh          # compile dans un conteneur jetable
+sudo docker compose -f /opt/docker/sites/glow/docker-compose.yml up -d
 ```
 
-> L'en-tête `Strict-Transport-Security` impose le HTTPS pendant un an. Ne le
-> laisser actif qu'une fois le certificat vérifié : tant qu'il est servi, les
-> navigateurs refusent toute connexion en HTTP.
+Node n'est pas installé sur l'hôte et n'a pas à l'être : `deploy-glow.sh`
+compile dans un conteneur `node:22-alpine` jetable.
 
-Ensuite chaque mise en ligne tient en une commande, à brancher sur un webhook
+Ensuite, chaque mise en ligne tient en une commande, à brancher sur un webhook
 GitHub ou une tâche cron :
 
 ```bash
-/srv/glow/deploy/deploy.sh
+sudo /opt/docker/bin/deploy-glow.sh
 ```
 
-### DNS, côté OVH
+### Exposer le site
 
-Pour les deux domaines, faire pointer l'enregistrement `A` de `@` et de `www`
-vers l'IP du VPS. **Ne pas toucher aux enregistrements `MX` ni au `TXT` SPF** :
-la messagerie reste chez OVH, et les déplacer couperait les e-mails.
+Tant que le domaine n'existe pas, le bloc Caddy reste inactif sous le nom
+`glow.caddy.disabled` : le Caddyfile n'importe que les `*.caddy`. Activé trop
+tôt, Caddy réclamerait un certificat pour un domaine inexistant, échouerait en
+boucle, et finirait limité par Let's Encrypt.
+
+Une fois **glowbordeaux.fr acheté** et son enregistrement `A` pointé sur l'IP du
+VPS :
+
+```bash
+sudo mv /opt/docker/caddy/sites/glow.caddy.disabled \
+        /opt/docker/caddy/sites/glow.caddy
+sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+```
+
+Caddy obtient le certificat tout seul, pour les quatre domaines. Pas de certbot.
+
+### DNS
+
+Faire pointer l'enregistrement `A` de `@` et de `www`, pour le `.fr` comme pour
+le `.com`, vers l'IP du VPS. Si une messagerie est configurée sur le domaine,
+**ne pas toucher aux enregistrements `MX` ni au `TXT` SPF** : les déplacer
+couperait les e-mails.
 
 ## À faire avant la mise en ligne
+
+Bloquant, parce que sans ça le site n'a pas d'adresse :
+
+- [ ] **Acheter `glowbordeaux.fr` et `glowbordeaux.com`** — vérifié le
+      9 décembre 2026, les deux sont libres. Tout le site est configuré sur
+      `glowbordeaux.fr` : canoniques, sitemap, Open Graph. Et ce dépôt est
+      public, donc le nom est lisible par n'importe qui.
 
 Bloquant, parce que la loi l'exige :
 

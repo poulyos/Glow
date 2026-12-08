@@ -1,0 +1,41 @@
+# Bloc Caddy du site. À copier sur le serveur dans
+# /opt/docker/caddy/sites/glow.caddy — le Caddyfile importe tout ce dossier.
+#
+# ⚠ Tant que glowbordeaux.fr n'est pas enregistré et ne pointe pas vers le VPS,
+# ce fichier doit rester nommé `glow.caddy.disabled` : l'import ne prend que les
+# `*.caddy`. Activé trop tôt, Caddy réclamerait un certificat pour un domaine
+# qui n'existe pas, échouerait en boucle et finirait limité par Let's Encrypt.
+#
+# Pour activer, une fois le domaine acheté et pointé :
+#   sudo mv /opt/docker/caddy/sites/glow.caddy.disabled \
+#           /opt/docker/caddy/sites/glow.caddy
+#   sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+glowbordeaux.fr {
+	encode zstd gzip
+
+	header {
+		# N'activer HSTS qu'une fois le certificat vérifié : tant qu'il est servi,
+		# les navigateurs refusent toute connexion en HTTP.
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+
+	@media path /_astro/* *.webp *.jpg *.jpeg *.png *.svg *.ico *.woff2
+	header @media Cache-Control "public, max-age=2592000"
+
+	reverse_proxy glow-web:80
+}
+
+# Une seule adresse officielle : tout le reste y est redirigé en 301, pour ne pas
+# diviser le référencement entre plusieurs versions du même site.
+www.glowbordeaux.fr {
+	redir https://glowbordeaux.fr{uri} permanent
+}
+
+glowbordeaux.com, www.glowbordeaux.com {
+	redir https://glowbordeaux.fr{uri} permanent
+}
