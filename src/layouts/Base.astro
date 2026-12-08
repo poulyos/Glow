@@ -14,15 +14,17 @@ interface Props {
   titre: string;
   description: string;
   noindex?: boolean;
+  /** Entités ajoutées aux données structurées de la page (fil d'Ariane…). */
+  schema?: Record<string, unknown>[];
 }
 
-const { titre, description, noindex = false } = Astro.props;
+const { titre, description, noindex = false, schema = [] } = Astro.props;
 ---
 
 <!doctype html>
 <html lang="fr">
   <head>
-    <BaseHead titre={titre} description={description} noindex={noindex} />
+    <BaseHead titre={titre} description={description} noindex={noindex} schema={schema} />
   </head>
   <body>
     <a class="evitement" href="#contenu">Aller au contenu</a>

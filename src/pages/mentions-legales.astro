@@ -1,6 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
+
+const { legal } = site;
+
+/**
+ * Tant qu'une information légale manque, la page le dit à l'écran.
+ * C'est volontaire : un trou visible est un trou qu'on ne met pas en ligne.
+ */
+const ou = (valeur: string) => valeur || 'À COMPLÉTER';
 ---
 
 <Base
@@ -14,14 +22,22 @@ import { site } from '../data/site';
 
     <h2>Éditeur du site</h2>
     <p>
-      {site.legal.raisonSociale || 'À COMPLÉTER'} — {site.legal.formeJuridique || 'À COMPLÉTER'}<br />
-      SIRET : {site.legal.siret || 'À COMPLÉTER'}<br />
-      Directeur de la publication : {site.legal.directeurPublication || 'À COMPLÉTER'}<br />
+      {ou(legal.raisonSociale)} — {ou(legal.formeJuridique)}<br />
+      Capital social : {ou(legal.capital)}<br />
+      Siège social : {ou(legal.siege)}<br />
+      Téléphone : {ou(legal.telephone)}<br />
+      {ou(legal.rcs)} — SIRET : {ou(legal.siret)}<br />
+      Directeur de la publication : {ou(legal.directeurPublication)}<br />
       Contact : <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
     </p>
 
     <h2>Hébergement</h2>
-    <p>{site.legal.hebergeur || 'À COMPLÉTER'}</p>
+    <p>
+      {legal.hebergeur.nom}<br />
+      {legal.hebergeur.adresse}<br />
+      Téléphone : {legal.hebergeur.telephone}<br />
+      {legal.hebergeur.rcs}
+    </p>
 
     <h2>Données personnelles</h2>
     <p>

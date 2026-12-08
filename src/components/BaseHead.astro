@@ -1,5 +1,6 @@
 ---
-import { site } from '../data/site';
+import { site, espaces } from '../data/site';
+import { communes } from '../data/lieux';
 import { cheminPublic } from '../utils/chemin';
 
 interface Props {
@@ -7,25 +8,52 @@ interface Props {
   description: string;
   /** true sur les pages qui ne doivent pas remonter dans les résultats de recherche. */
   noindex?: boolean;
+  /** Entités supplémentaires (fil d'Ariane, service…) ajoutées aux données structurées. */
+  schema?: Record<string, unknown>[];
 }
 
-const { titre, description, noindex = false } = Astro.props;
+const { titre, description, noindex = false, schema = [] } = Astro.props;
 
+const racine = Astro.site!.href.replace(/\/$/, '');
 const canonical = new URL(cheminPublic(Astro.url.pathname), Astro.site).href;
+const partage = `${racine}/og.png`;
 const adresseComplete = Boolean(site.adresse.rue && site.adresse.codePostal);
 
-// Données structurées : décrivent le lieu à Google (fiche locale, horaires, zone desservie).
-const donneesStructurees = {
-  '@context': 'https://schema.org',
+/**
+ * Données structurées : elles décrivent le lieu à Google, qui s'en sert pour la
+ * fiche locale et pour relier le site au compte Instagram et à la fiche Google
+ * Business Profile. Un seul graphe pour tout le site, complété page par page.
+ */
+const lieu = {
   '@type': 'LocalBusiness',
+  '@id': `${racine}/#lieu`,
   name: site.nom,
   slogan: site.baseline,
   description: site.accroche,
-  url: Astro.site?.href,
+  url: `${racine}/`,
   email: site.contact.email,
-  areaServed: [...site.zone.communes, ...site.zone.administratif].map((nom) => ({
-    '@type': 'Place',
-    name: nom,
+  logo: `${racine}/favicon-96.png`,
+  image: partage,
+  sameAs: [site.contact.instagram],
+  // La zone desservie : Bordeaux, les autres communes de la métropole, puis le
+  // département et la région. C'est ce qui relie le lieu aux recherches locales.
+  areaServed: [
+    site.adresse.ville,
+    ...communes.map((commune) => commune.nom),
+    ...site.zone.administratif,
+  ].map((nom) => ({ '@type': 'Place', name: nom })),
+  // Chaque espace est une prestation distincte : c'est ce qui permet à Google de
+  // relier « studio photo », « salle de réunion » ou « salle d'événement » au lieu.
+  makesOffer: espaces.map((espace) => ({
+    '@type': 'Offer',
+    itemOffered: {
+      '@type': 'Service',
+      name: espace.nom,
+      description: espace.intro,
+      url: `${racine}/espaces/${espace.slug}`,
+      serviceType: espace.usages.join(', '),
+      areaServed: { '@type': 'City', name: site.adresse.ville },
+    },
   })),
   ...(adresseComplete && {
     address: {
@@ -33,9 +61,26 @@ const donneesStructurees = {
       streetAddress: site.adresse.rue,
       postalCode: site.adresse.codePostal,
       addressLocality: site.adresse.ville,
+      addressRegion: site.zone.administratif[1],
       addressCountry: 'FR',
     },
   }),
+};
+
+const donneesStructurees = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    lieu,
+    {
+      '@type': 'WebSite',
+      '@id': `${racine}/#site`,
+      url: `${racine}/`,
+      name: site.nom,
+      inLanguage: 'fr-FR',
+      publisher: { '@id': `${racine}/#lieu` },
+    },
+    ...schema,
+  ],
 };
 ---
 
@@ -46,12 +91,25 @@ const donneesStructurees = {
 <link rel="canonical" href={canonical} />
 {noindex && <meta name="robots" content="noindex, follow" />}
 
+<link rel="icon" href="/favicon.ico" sizes="32x32" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="fr_FR" />
 <meta property="og:site_name" content={site.nom} />
 <meta property="og:title" content={titre} />
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonical} />
+<meta property="og:image" content={partage} />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta
+  property="og:image:alt"
+  content={`${site.nom} — ${site.baseline} — ${site.adresse.ville}`}
+/>
 <meta name="twitter:card" content="summary_large_image" />
 
 <link rel="sitemap" href="/sitemap-index.xml" />

@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import ListeLieux from '../../components/ListeLieux.astro';
+import { communes } from '../../data/lieux';
+import { site } from '../../data/site';
+import { capitaliser, etiquettes, parOrdreAlphabetique } from '../../utils/lieu';
+
+const liste = parOrdreAlphabetique(communes);
+
+const titre = `Studio photo et salles à louer autour de Bordeaux | ${site.nom}`;
+const description = `${capitaliser(etiquettes())} à Bordeaux, à portée des ${communes.length} communes de la métropole — ${site.annonce.toLowerCase()}.`;
+
+const racine = Astro.site!.href.replace(/\/$/, '');
+const filAriane = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${racine}/` },
+    { '@type': 'ListItem', position: 2, name: 'Autour de Bordeaux', item: `${racine}/villes` },
+  ],
+};
+---
+
+<Base titre={titre} description={description} schema={[filAriane]}>
+  <div class="shell lieu-page">
+    <nav class="fil" aria-label="Fil d’Ariane">
+      <a href="/">Accueil</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Autour de Bordeaux</span>
+    </nav>
+
+    <div class="eyebrow">AUTOUR DE BORDEAUX</div>
+    <h1 class="space-title">{capitaliser(site.zone.large)}, commune par commune</h1>
+
+    <p class="space-lead">
+      {site.nom} ouvre à {site.adresse.ville} en avril 2027. Les {communes.length} autres
+      communes de Bordeaux Métropole ont chacune leur page : ce qu’on y fabrique, qui y
+      travaille, et ce qu’il manque sur place.
+    </p>
+
+    <ListeLieux lieux={liste} />
+
+    <section class="lieu-bloc">
+      <h2>Et dans Bordeaux</h2>
+      <p class="space-text">
+        Les quartiers de la ville ont eux aussi leur page, des Chartrons à la Bastide.
+      </p>
+      <a class="underlink" href="/quartiers">Voir les quartiers de Bordeaux <span>↗</span></a>
+    </section>
+  </div>
+</Base>

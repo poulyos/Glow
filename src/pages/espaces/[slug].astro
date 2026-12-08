@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Filigrane from '../../components/Filigrane.astro';
 import { site, espaces } from '../../data/site';
 import { enumerer } from '../../utils/texte';
 
@@ -14,10 +15,13 @@ export function getStaticPaths() {
 const { espace } = Astro.props;
 
 const titre = `${espace.nom} — ${enumerer(espace.usages).toLowerCase()} à ${site.adresse.ville} | ${site.nom}`;
+// L'intro seule est trop courte pour une meta description : la date d'ouverture
+// la complète, et c'est l'information que cherche un visiteur avant l'ouverture.
+const description = `${espace.intro} ${site.annonce}.`;
 const autres = espaces.filter((e) => e.slug !== espace.slug);
 ---
 
-<Base titre={titre} description={espace.intro}>
+<Base titre={titre} description={description}>
   <div class="shell space-page">
     <div class="eyebrow">LES ESPACES · {espace.numero}</div>
     <h1 class="space-title">{espace.nom}</h1>
@@ -32,6 +36,7 @@ const autres = espaces.filter((e) => e.slug !== espace.slug);
         format="webp"
         loading="eager"
       />
+      <Filigrane repetitions={48} />
       <figcaption>VISUEL D'INTENTION</figcaption>
     </figure>
 

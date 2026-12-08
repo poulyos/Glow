@@ -9,8 +9,10 @@ import { site, espaces } from '../data/site';
 const nombres: Record<number, string> = { 1: 'Un', 2: 'Deux', 3: 'Trois', 4: 'Quatre', 5: 'Cinq' };
 const combien = nombres[espaces.length] ?? String(espaces.length);
 
-const titre = `${site.nom} — créer, travailler et se retrouver à ${site.adresse.ville}`;
-const description = `${site.nom} — ${site.baseline} ${site.accroche} ${site.annonce}.`;
+// Le titre porte la marque et les deux mots que les gens tapent réellement :
+// la prestation et la ville. La description reprend l'accroche, qui les nomme toutes.
+const titre = `${site.nom} — studio photo, salle et espace partagé à ${site.adresse.ville}`;
+const description = `${site.accroche} ${site.annonce}.`;
 ---
 
 <Base titre={titre} description={description}>

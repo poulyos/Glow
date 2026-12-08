@@ -1,0 +1,98 @@
+---
+/**
+ * Le corps d'une page de lieu — quartier de Bordeaux ou commune de la métropole.
+ * Partagé par /quartiers/<slug> et /villes/<slug>, qui ne diffèrent que par la
+ * rubrique et le fil d'Ariane.
+ */
+import type { Lieu } from '../data/lieux';
+import { lieuParSlug } from '../data/lieux';
+import { site, espaces } from '../data/site';
+import CarteEspace from './CarteEspace.astro';
+import { capitaliser, etiquettes, rubrique, urlLieu } from '../utils/lieu';
+
+interface Props {
+  lieu: Lieu;
+}
+
+const { lieu } = Astro.props;
+
+const section = rubrique(lieu.type);
+const voisins = lieu.voisins
+  .map((slug) => lieuParSlug(slug))
+  .filter((voisin): voisin is Lieu => Boolean(voisin));
+const nature = lieu.type === 'quartier' ? 'quartier' : 'commune';
+---
+
+<div class="shell lieu-page">
+  <nav class="fil" aria-label="Fil d’Ariane">
+    <a href="/">Accueil</a>
+    <span aria-hidden="true">/</span>
+    <a href={section.url}>{section.titre}</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page">{lieu.nom}</span>
+  </nav>
+
+  <div class="eyebrow">{section.titre.toUpperCase()}</div>
+  <h1 class="space-title">{capitaliser(etiquettes())} près {lieu.genitif}</h1>
+
+  <p class="space-lead">
+    {site.nom} ouvre à {site.adresse.ville} en avril 2027. Si vous travaillez {lieu.locatif},
+    voici ce que vous y trouverez — et pourquoi nous avons pensé à vous.
+  </p>
+
+  <section class="lieu-bloc">
+    <h2>{capitaliser(lieu.nom)}, en deux mots</h2>
+    <p class="space-text">{lieu.portrait}</p>
+    <p class="space-text">{lieu.pourQui}</p>
+
+    <div class="eyebrow">REPÈRES</div>
+    <ul class="reperes">
+      {lieu.reperes.map((repere) => <li>{repere.toUpperCase()}</li>)}
+    </ul>
+    <p class="lieu-situation">{capitaliser(nature)} {lieu.situation}.</p>
+  </section>
+
+  <section class="lieu-bloc">
+    <h2>Les espaces</h2>
+    <p class="space-text">
+      Trois façons d’occuper le lieu, à l’heure, à la journée ou en abonnement. Chacune a
+      sa page, avec le détail de ce qui s’y fait.
+    </p>
+    <div class="space-grid">
+      {espaces.map((espace) => <CarteEspace espace={espace} />)}
+    </div>
+  </section>
+
+  <section class="lieu-bloc lieu-franchise">
+    <h2>Où se trouve {site.nom}, exactement&nbsp;?</h2>
+    <p class="space-text">
+      À {site.adresse.ville}, et nulle part ailleurs : il n’y a pas de {site.nom}
+      {' '}{lieu.locatif}. Cette page s’adresse aux gens de ce {nature} qui cherchent un
+      studio ou une salle, et qui viendront à {site.adresse.ville} pour cela.
+    </p>
+    <p class="space-text">
+      {/* À COMPLÉTER : remplacer par l'adresse, le quartier et les accès dès que le local est signé. */}
+      L’adresse exacte sera publiée dès la signature du local, avec les accès et les
+      transports. L’ouverture est prévue en avril 2027.
+    </p>
+  </section>
+
+  {
+    voisins.length > 0 && (
+      <section class="lieu-bloc">
+        <h2>À côté</h2>
+        <ul class="lieu-voisins">
+          {voisins.map((voisin) => (
+            <li>
+              <a class="underlink" href={urlLieu(voisin)}>
+                {capitaliser(voisin.nom)} <span>↗</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+
+  <a class="btn" href="/#contact">Nous écrire <span>↗</span></a>
+</div>

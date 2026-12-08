@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import ContenuLieu from '../../components/ContenuLieu.astro';
+import { quartiers } from '../../data/lieux';
+import { filAriane, metaLieu } from '../../utils/lieu';
+
+export function getStaticPaths() {
+  return quartiers.map((lieu) => ({ params: { slug: lieu.slug }, props: { lieu } }));
+}
+
+const { lieu } = Astro.props;
+const { titre, description } = metaLieu(lieu);
+const racine = Astro.site!.href.replace(/\/$/, '');
+---
+
+<Base titre={titre} description={description} schema={[filAriane(lieu, racine)]}>
+  <ContenuLieu lieu={lieu} />
+</Base>

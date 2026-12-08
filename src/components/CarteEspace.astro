@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { Espace } from '../data/site';
+import Filigrane from './Filigrane.astro';
 
 interface Props {
   espace: Espace;
@@ -19,6 +20,7 @@ const { espace } = Astro.props;
       format="webp"
       loading="lazy"
     />
+    <Filigrane repetitions={24} />
     <span class="card-number">{espace.numero}</span>
     <span class="card-plus">↗</span>
   </div>

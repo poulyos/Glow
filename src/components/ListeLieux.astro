@@ -1,0 +1,29 @@
+---
+import type { Lieu } from '../data/lieux';
+import { capitaliser, urlLieu } from '../utils/lieu';
+
+interface Props {
+  lieux: Lieu[];
+}
+
+const { lieux } = Astro.props;
+---
+
+<ul class="liste-lieux">
+  {
+    lieux.map((lieu) => (
+      <li>
+        <a href={urlLieu(lieu)}>
+          <span class="liste-nom">
+            {capitaliser(lieu.nom)}
+            {lieu.codePostal && <i>{lieu.codePostal}</i>}
+          </span>
+          <span class="liste-situation">{capitaliser(lieu.situation)}</span>
+          <span class="liste-fleche" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>

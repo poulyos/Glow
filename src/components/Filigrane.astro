@@ -1,0 +1,22 @@
+---
+/**
+ * Filigrane posé sur les visuels d'intention, tant que les vraies photos du lieu
+ * n'existent pas. Dès qu'une photo réelle remplace l'image, retirer ce composant
+ * de la carte ou de la page concernée.
+ *
+ * Le mot n'est pas écrit dans le HTML mais dans une propriété CSS, affichée par
+ * `::before`. Sans cela, « Coming soon » apparaîtrait des dizaines de fois dans
+ * le texte de chaque page : un bruit inutile pour les moteurs de recherche.
+ */
+interface Props {
+  texte?: string;
+  /** Nombre de répétitions : à augmenter sur les grandes surfaces. */
+  repetitions?: number;
+}
+
+const { texte = 'Coming soon', repetitions = 40 } = Astro.props;
+---
+
+<div class="filigrane" aria-hidden="true" style={`--mot: "${texte}"`}>
+  {Array.from({ length: repetitions }, () => <span></span>)}
+</div>
