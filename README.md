@@ -180,13 +180,12 @@ sudo /opt/docker/bin/deploy-glow.sh
 
 ### Exposer le site
 
-Tant que le domaine n'existe pas, le bloc Caddy reste inactif sous le nom
+Tant que le domaine ne résout pas, le bloc Caddy reste inactif sous le nom
 `glow.caddy.disabled` : le Caddyfile n'importe que les `*.caddy`. Activé trop
-tôt, Caddy réclamerait un certificat pour un domaine inexistant, échouerait en
-boucle, et finirait limité par Let's Encrypt.
+tôt, Caddy réclamerait un certificat pour un domaine que Let's Encrypt ne peut
+pas joindre, échouerait en boucle, et finirait limité par leur quota d'erreurs.
 
-Une fois **glowbordeaux.fr acheté** et son enregistrement `A` pointé sur l'IP du
-VPS :
+Une fois le `client hold` levé et l'enregistrement `A` pointé sur l'IP du VPS :
 
 ```bash
 sudo mv /opt/docker/caddy/sites/glow.caddy.disabled \
@@ -198,19 +197,35 @@ Caddy obtient le certificat tout seul, pour les quatre domaines. Pas de certbot.
 
 ### DNS
 
+Les deux domaines sont chez **OVH**, délégués à `dns109.ovh.net` et
+`ns109.ovh.net` : la zone qui compte est celle de l'espace client OVH, pas celle
+d'IONOS, même si le serveur est chez IONOS.
+
 Faire pointer l'enregistrement `A` de `@` et de `www`, pour le `.fr` comme pour
-le `.com`, vers l'IP du VPS. Si une messagerie est configurée sur le domaine,
-**ne pas toucher aux enregistrements `MX` ni au `TXT` SPF** : les déplacer
-couperait les e-mails.
+le `.com`, vers l'IP du VPS. Un service Zimbra est actif sur le compte et un
+MX Plan existe sur les deux domaines : **ne pas toucher aux enregistrements `MX`
+ni au `TXT` SPF**, les déplacer couperait les e-mails.
+
+Le compte porte aussi un hébergement web OVH, `glowbok.cluster129.hosting.ovh.net`.
+Repointer le `A` vers le VPS le sort du circuit : c'est voulu, mais autant le
+savoir avant de se demander où est passé ce qu'il servait.
 
 ## À faire avant la mise en ligne
 
 Bloquant, parce que sans ça le site n'a pas d'adresse :
 
-- [ ] **Acheter `glowbordeaux.fr` et `glowbordeaux.com`** — vérifié le
-      9 décembre 2026, les deux sont libres. Tout le site est configuré sur
-      `glowbordeaux.fr` : canoniques, sitemap, Open Graph. Et ce dépôt est
-      public, donc le nom est lisible par n'importe qui.
+- [ ] **Faire lever le `client hold` sur `glowbordeaux.fr` et
+      `glowbordeaux.com`.** Les deux domaines sont achetés chez OVH depuis le
+      5 mai 2026 et payés jusqu'au 5 mai 2027, avec `dns109.ovh.net` et
+      `ns109.ovh.net` comme serveurs de noms. Mais le 19 juin 2026 le registrar
+      a posé un `client hold`, qui les retire de la zone DNS : au 9 décembre
+      2026 ils ne résolvent pas du tout, pas même les `NS` à l'AFNIC. La cause
+      habituelle est la non-validation des coordonnées du propriétaire, exigée
+      sous quinze jours ; elle se lit sur la fiche du domaine dans l'espace
+      client. Tant que ce statut tient, aucun enregistrement DNS n'a d'effet et
+      le site ne peut pas être mis en ligne.
+- [ ] Une fois le domaine résolu : `A` de `@` et de `www` → IP du VPS, dans la
+      zone DNS d'OVH (voir plus bas, il y a une messagerie à ne pas casser)
 
 Avant que le déploiement automatique ne fonctionne :
 
@@ -228,8 +243,10 @@ Bloquant, parce que la loi l'exige :
 
 - [ ] Confirmer ou retirer la `focus room` — publier une page puis la supprimer
       coûte une URL indexée qui tombe en 404
-- [ ] Basculer le contact sur `contact@glowbordeaux.fr` — suppose une offre
-      e-mail chez le registrar ; en attendant, l'adresse affichée est un gmail
+- [ ] Basculer le contact sur `contact@glowbordeaux.fr` — un service Zimbra est
+      actif sur le compte OVH et un MX Plan existe sur les deux domaines, donc
+      c'est une configuration, pas un achat. En attendant, l'adresse affichée
+      est un gmail, ce qui se voit sur un site professionnel.
 
 Dès que connu :
 
