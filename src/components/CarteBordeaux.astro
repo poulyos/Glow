@@ -334,6 +334,15 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
     color: var(--cream);
   }
 
+  /* Sur un téléphone l'image ne fait plus que 320 px de haut : à 74 % le bouton
+     retombait sur les légendes du bas. On le remonte contre la porte, qui est
+     de toute façon l'endroit où il veut dire quelque chose. */
+  @media (max-width: 620px) {
+    .carte__porte {
+      top: 60%;
+    }
+  }
+
   /* Le rappel passe au-dessus du lien, et n'apparaît qu'au survol ou au clavier. */
   .carte__rejouer {
     position: absolute;
@@ -354,6 +363,17 @@ const vitrines = [dans(0.12, 0.7, 0.24, 0.2), dans(0.64, 0.7, 0.24, 0.2)];
   .carte:hover .carte__rejouer,
   .carte__rejouer:focus-visible {
     opacity: 0.8;
+  }
+
+  /* Sans souris, il n'y a pas de survol : le bouton restait invisible et
+     intouchable, donc inutile. On le montre, et on lui donne de quoi être
+     visé — la zone déborde du texte, le texte ne bouge pas. */
+  @media (hover: none) {
+    .carte__rejouer {
+      opacity: 0.8;
+      padding: 12px;
+      margin: -12px;
+    }
   }
 
   .carte__plan,

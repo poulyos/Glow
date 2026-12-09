@@ -440,6 +440,11 @@ img {
   display: block;
   border-top: 4px solid var(--blue);
   padding-top: 13px;
+  /* Un élément de grille vaut `min-width: auto` par défaut, c'est-à-dire qu'il
+     refuse de descendre sous la largeur de son contenu. L'image de la carte
+     imposait ainsi 390 px, et la page débordait de l'écran sur tout téléphone
+     plus étroit. */
+  min-width: 0;
 }
 
 .space-card[data-accent='terra'] {
@@ -563,6 +568,9 @@ img {
   list-style: none;
   margin: 0;
   padding: 0;
+  /* En colonne ça ne change rien ; en ligne, sur un écran étroit, c'est ce qui
+     évite que les étiquettes poussent la page hors de l'écran. */
+  flex-wrap: wrap;
 }
 
 .chips li {
@@ -717,7 +725,10 @@ img {
 .also h2 {
   font-size: 45px;
   font-weight: 300;
-  line-height: 1.3;
+  /* Ce titre ne contient que des liens séparés par des <br>. À 1.3, la hauteur
+     des caractères dépassait l'interligne et les deux zones cliquables se
+     recouvraient : un clic à la limite ouvrait l'autre page. */
+  line-height: 1.45;
   margin: 15px 0 0;
 }
 
@@ -827,15 +838,24 @@ img {
   .shell { width: calc(100% - 40px); }
   .entete { height: 72px; }
   .logo-mark { width: 96px; }
-  .logo-tag { font-size: 9px; }
-  .logo-tag { font-size: 9px; margin-top: 8px; }
+  /* 9 px, c'était illisible sur un téléphone, et c'est la seule ligne qui dit
+     ce que fait le lieu avant qu'on ait fait défiler. */
+  .logo-tag { font-size: 10.5px; margin-top: 8px; }
   .menu-btn {
     display: flex;
     flex-direction: column;
+    justify-content: center;
+    align-items: center;
     gap: 6px;
     border: 0;
     background: none;
-    padding: 8px;
+    /* Le bouton ne mesurait que 41 × 26 px. On vise les 44 px recommandés pour
+       une cible tactile, sans déplacer les trois traits : la marge négative
+       rend au bouton la place que sa nouvelle taille lui a prise. */
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    margin-right: -10px;
   }
   .menu-btn span { width: 25px; height: 2px; background: var(--brown); }
   .main-nav {
@@ -859,8 +879,21 @@ img {
   .hero-titre { margin: 18px 0 24px; max-width: none; }
   .hero-foot { flex-wrap: wrap; gap: 14px; }
   .hero-liens { gap: 16px; }
-  .hero-visual { height: 300px; }
-  .visual-caption { font-size: 10px; }
+  /* 18 px de haut pour un lien, c'est trop peu au doigt. Le décalage négatif
+     rend la hauteur ajoutée, donc rien ne bouge à l'écran. */
+  .hero-liens a { display: inline-block; padding-block: 9px; margin-block: -9px; }
+  .hero-visual { height: 320px; }
+  /* Côte à côte, les deux légendes se chevauchaient, et le bouton « Pousser la
+     porte » leur passait dessus. En colonne elles tiennent chacune sur une
+     ligne, et l'image gagne les 20 px qui dégagent le bouton. */
+  .visual-caption {
+    flex-direction: column;
+    gap: 5px;
+    font-size: 11px;
+    bottom: 12px;
+    left: 14px;
+    right: 14px;
+  }
   .hero-foot { font-size: 11px; }
 
   .manifesto { padding: 65px 0 90px; }
@@ -877,10 +910,12 @@ img {
   .section-heading > p { font-size: 16px; }
   .space-grid { grid-template-columns: 1fr; gap: 38px; }
   .card-visual { height: 250px; }
-  .card-info { flex-direction: row; }
+  /* Volontairement pas de retour en ligne ici : sur un écran étroit, mettre les
+     étiquettes à côté du titre réduisait le texte à une colonne de quelques
+     mots. Elles restent dessous, en ligne et à la ligne si besoin. */
   .card-info h3 { font-size: 29px; }
   .card-info p { font-size: 16px; }
-  .chips li { font-size: 10px; }
+  .chips li { font-size: 11px; }
   .spaces-bottom { align-items: flex-start; gap: 16px; flex-direction: column; font-size: 11px; }
 
   .place-mark { width: 230px; right: -20px; }
@@ -897,13 +932,21 @@ img {
   .space-page { padding: 48px 0 80px; }
   .space-visual { height: 220px; }
   .space-info { grid-template-columns: 1fr; gap: 18px; }
-  .also h2 { font-size: 34px; }
+  /* Interligne relevé : à 1.3 les zones cliquables des deux liens se
+     recouvraient de quelques pixels, et un appui à la frontière ouvrait
+     l'autre page. */
+  .also h2 { font-size: 34px; line-height: 1.45; }
 
   .footer { padding-top: 38px; }
   .footer-main { grid-template-columns: 1fr; gap: 28px; padding-bottom: 35px; }
   .footer-big { font-size: 32px; text-align: left; }
   .footer-col { font-size: 16px; }
-  .footer-bottom { font-size: 10px; gap: 12px; flex-wrap: wrap; }
+  .footer-col a { display: inline-block; padding-block: 4px; }
+  .footer-bottom { font-size: 11px; gap: 12px; flex-wrap: wrap; }
+  .footer-bottom a { padding-block: 10px; }
+  /* On agrandit vers le haut seulement : le trait du lien est un border-bottom
+     posé à 9 px sous le texte, et y toucher le ferait remonter. */
+  .underlink { padding-top: 12px; margin-top: -12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1112,6 +1155,11 @@ img {
 
 @media (max-width: 860px) {
   .liste-lieux a { grid-template-columns: 1fr auto; }
+  /* La situation passe sur toute la largeur, donc à la ligne. Sans placement
+     explicite, la flèche se faisait pousser sur une troisième ligne, seule et
+     collée à gauche : elle doit rester au bout du nom. */
+  .liste-nom { grid-area: 1 / 1; }
+  .liste-fleche { grid-area: 1 / 2; }
   .liste-situation { grid-column: 1 / -1; }
 }
 
@@ -1120,4 +1168,10 @@ img {
   .lieu-bloc { margin-top: 48px; padding-top: 30px; }
   .lieu-franchise { margin-inline: -20px; padding: 30px 20px; }
   .liste-nom { font-size: 20px; }
+  /* Le fil d'Ariane et le sur-titre se touchaient, et sur deux lignes de
+     capitales monospace l'œil ne voyait plus qu'un bloc. */
+  .lieu-page .eyebrow { display: block; margin-top: 16px; }
+  /* Un lien de fil d'Ariane ne faisait que 15 px de haut : de quoi rater sa
+     cible au doigt. Le décalage négatif garde l'alignement du texte. */
+  .fil a { display: inline-block; padding-block: 7px; margin-block: -7px; }
 }
