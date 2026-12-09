@@ -14,7 +14,12 @@ export function getStaticPaths() {
 
 const { espace } = Astro.props;
 
-const titre = `${espace.nom} — ${enumerer(espace.usages).toLowerCase()} à ${site.adresse.ville} | ${site.nom}`;
+// Même règle que pour les pages de lieu : au-delà de ~65 caractères Google
+// tronque par la fin. Le nom de l'espace commence déjà par la marque
+// (« glow studio »), donc le suffixe est ce qu'on peut perdre sans rien perdre.
+const debutTitre = `${espace.nom} — ${enumerer(espace.usages).toLowerCase()} à ${site.adresse.ville}`;
+const titreComplet = `${debutTitre} | ${site.nom}`;
+const titre = titreComplet.length <= 65 ? titreComplet : debutTitre;
 // L'intro seule est trop courte pour une meta description : la date d'ouverture
 // la complète, et c'est l'information que cherche un visiteur avant l'ouverture.
 const description = `${espace.intro} ${site.annonce}.`;

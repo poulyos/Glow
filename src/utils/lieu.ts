@@ -33,8 +33,16 @@ export function etiquettes(): string {
  * permet d'écrire « près … » sans se tromper de préposition.
  */
 export function metaLieu(lieu: Lieu) {
+  const debut = `Studio photo et salles près ${lieu.genitif}`;
+  const complet = `${debut} | ${site.nom} Bordeaux`;
+
   return {
-    titre: `Studio photo et salles près ${lieu.genitif} | ${site.nom} Bordeaux`,
+    // Google coupe au-delà d'environ 65 caractères, et il coupe par la fin :
+    // sur les noms longs — Saint-Louis-de-Montferrand, Artigues-près-Bordeaux —
+    // c'est la marque qui disparaît. Plutôt que de la laisser tronquer, on
+    // retire « Bordeaux » du suffixe : la ville est déjà dans la description,
+    // et souvent dans le nom du lieu lui-même.
+    titre: complet.length <= 65 ? complet : `${debut} | ${site.nom}`,
     description: `${capitaliser(etiquettes())} à Bordeaux, à portée ${lieu.genitif}. ${site.nom} ouvre en avril 2027.`,
   };
 }

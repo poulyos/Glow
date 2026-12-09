@@ -1,0 +1,39 @@
+# Adresse de démonstration temporaire, le temps qu'OVH lève le `client hold`
+# sur glowbordeaux.fr. À copier sur le serveur dans
+# /opt/docker/caddy/sites/glow-previz.caddy
+#
+#     https://glow.212-227-197-121.sslip.io
+#
+# sslip.io est un DNS joker : il renvoie simplement l'IP écrite dans le nom
+# demandé. Rien à enregistrer nulle part, et Let's Encrypt délivre le
+# certificat normalement. Ce qui est servi est le conteneur glow-web, le même
+# que le site définitif : la démo suit donc chaque déploiement toute seule,
+# sans second circuit de publication à tenir à jour.
+#
+# À SUPPRIMER le jour où le vrai domaine répond :
+#     sudo rm /opt/docker/caddy/sites/glow-previz.caddy
+#     sudo docker exec caddy caddy reload --config /etc/caddy/Caddyfile
+
+glow.212-227-197-121.sslip.io {
+	encode zstd gzip
+
+	header {
+		# Le point qui compte vraiment ici. Sans ça, Google indexe l'adresse
+		# temporaire : elle concurrence le vrai domaine pour les mêmes mots-clés,
+		# puis devient une collection d'URL mortes le jour où on la retire.
+		#
+		# C'est un en-tête et non un `Disallow` dans robots.txt, et la nuance
+		# n'est pas cosmétique : interdire le passage empêcherait les robots de
+		# lire l'instruction de ne pas indexer. On les laisse entrer pour qu'ils
+		# la lisent.
+		X-Robots-Tag "noindex, nofollow, noarchive"
+
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+	}
+
+	# Pas de HSTS : il porterait sur sslip.io, qui n'est pas à nous.
+
+	reverse_proxy glow-web:80
+}

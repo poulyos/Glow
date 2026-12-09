@@ -56,6 +56,25 @@ Le gabarit est toujours le même : `<prestation> <lieu>`.
 - `location salle bègles`, `location salle cenon`, `location salle le bouscat`…
 - `coworking bordeaux chartrons`, `coworking talence`, `coworking mérignac`…
 
+### La page qui tient l'ensemble
+
+`/bordeaux-metropole` ne vise pas une requête précise. Elle couvre les
+formulations larges — `studio photo bordeaux métropole`, `location salle
+bordeaux et alentours`, `salle à louer près de bordeaux` — mais son vrai rôle
+est le maillage interne.
+
+Avant elle, chaque page de lieu recevait deux ou trois liens entrants, et tous
+venaient de pages de lieu voisines : le même recoin du site se citait
+lui-même, sans jamais être relié au reste. La page est liée depuis le pied de
+page, donc depuis les cinquante-trois pages du site, et elle pointe vers les
+quarante-quatre lieux. Chaque page de lieu gagne un lien entrant venu d'un
+endroit que Google atteint vite.
+
+Elle range les lieux par secteur géographique et non par ordre alphabétique,
+ce qui la distingue de `/quartiers` et `/villes`. Deux sommaires alphabétiques
+de plus auraient été du contenu dupliqué ; un classement par direction
+correspond à la façon dont on cherche quand on vient d'ailleurs.
+
 ### Priorité 3 — requêtes d'usage
 
 Elles ne nomment pas le lieu mais le besoin. À travailler plus tard, dans les
@@ -137,6 +156,13 @@ d'effet sur le classement :
    soon » ; des photos du lieu valent aussi pour Google Images.
 5. **L'adresse.** Elle débloque la fiche Google Business Profile, qui rapporte
    davantage que le site pour un lieu physique.
+
+Ce manque se mesure : les trois pages d'espace plafonnent entre 210 et 260
+mots, quand la médiane du site est à 353 et que les pages de lieu tournent
+autour de 350. Ce sont pourtant les pages qui visent les requêtes de priorité
+1, celles qui rapportent. Les quatre premiers points ci-dessus sont ce qui
+manque pour les remplir — et rien d'autre ne les remplira, parce qu'allonger
+ces pages avec du texte d'ambiance les affaiblirait au lieu de les renforcer.
 
 ---
 

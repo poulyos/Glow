@@ -1,0 +1,137 @@
+---
+/**
+ * Le sommaire géographique de toute la zone : les 17 quartiers de Bordeaux et
+ * les 27 communes de la métropole, rangés par secteur plutôt que par ordre
+ * alphabétique.
+ *
+ * Elle ne double pas /quartiers et /villes, qui listent chacun leur moitié de
+ * A à Z : ici les deux sont mélangés et classés par direction, parce que c'est
+ * ainsi qu'on cherche quand on vient d'ailleurs — on sait de quel côté on
+ * habite, pas si sa commune commence par un B.
+ *
+ * C'est aussi le point de maillage du site : chaque page de lieu n'avait que
+ * deux ou trois liens entrants, elle en gagne un depuis une page reliée, elle,
+ * depuis toutes les autres.
+ */
+import Base from '../layouts/Base.astro';
+import ListeLieux from '../components/ListeLieux.astro';
+import { communes, quartiers } from '../data/lieux';
+import { lieuxDuSecteur, secteurs } from '../data/secteurs';
+import { site } from '../data/site';
+import { urlLieu } from '../utils/lieu';
+
+const titre = `Studio photo et salles à Bordeaux et dans la métropole | ${site.nom}`;
+const description = `Les ${quartiers.length} quartiers de Bordeaux et les ${communes.length} communes de la métropole, secteur par secteur : studio photo et salles à louer. ${site.annonce}.`;
+
+const racine = Astro.site!.href.replace(/\/$/, '');
+
+const filAriane = {
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${racine}/` },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: 'Bordeaux et la métropole',
+      item: `${racine}/bordeaux-metropole`,
+    },
+  ],
+};
+
+// La liste complète en données structurées : elle dit à un moteur que cette
+// page est un sommaire, et vers quoi elle conduit.
+const sommaire = {
+  '@type': 'ItemList',
+  name: 'Quartiers de Bordeaux et communes de la métropole',
+  numberOfItems: quartiers.length + communes.length,
+  itemListElement: secteurs
+    .flatMap((secteur) => lieuxDuSecteur(secteur))
+    .map((lieu, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: lieu.nom,
+      item: `${racine}${urlLieu(lieu)}`,
+    })),
+};
+---
+
+<Base titre={titre} description={description} schema={[filAriane, sommaire]}>
+  <div class="shell lieu-page">
+    <nav class="fil" aria-label="Fil d’Ariane">
+      <a href="/">Accueil</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Bordeaux et la métropole</span>
+    </nav>
+
+    <div class="eyebrow">BORDEAUX ET SA MÉTROPOLE</div>
+    <h1 class="space-title">Bordeaux et sa métropole, secteur par secteur</h1>
+
+    <p class="space-lead">
+      {site.nom} ouvre à {site.adresse.ville} en avril 2027 : un studio photo, une salle
+      pour vos événements et un espace de réunion, au même endroit. Cette page rassemble
+      les {quartiers.length} quartiers de la ville et les {communes.length} communes de la
+      métropole, rangés par secteur — chacun a sa page.
+    </p>
+
+    <p class="space-text">
+      Une précision qui évite un malentendu : il n’y a qu’un seul {site.nom}, et il est à
+      Bordeaux. Ces pages ne décrivent pas des adresses à Mérignac ou à Lormont, elles
+      s’adressent aux gens qui en viennent. Elles racontent chaque endroit, ce qu’on y
+      fabrique, et ce qu’un lieu partagé peut y changer.
+    </p>
+
+    <nav class="sommaire" aria-label="Les secteurs">
+      {secteurs.map((secteur) => <a href={`#${secteur.slug}`}>{secteur.titre}</a>)}
+    </nav>
+
+    {
+      secteurs.map((secteur) => (
+        <section class="lieu-bloc">
+          <h2 id={secteur.slug}>{secteur.titre}</h2>
+          <p class="space-text">{secteur.intro}</p>
+          <ListeLieux lieux={lieuxDuSecteur(secteur)} />
+        </section>
+      ))
+    }
+
+    <section class="lieu-bloc">
+      <h2>Les deux listes, de A à Z</h2>
+      <p class="space-text">
+        Si vous cherchez un nom précis plutôt qu’une direction, les mêmes pages sont
+        classées alphabétiquement, d’un côté la ville, de l’autre la métropole.
+      </p>
+      <p class="space-text">
+        <a class="underlink" href="/quartiers">Les quartiers de Bordeaux <span>↗</span></a>
+      </p>
+      <p class="space-text">
+        <a class="underlink" href="/villes">Les communes autour de Bordeaux <span>↗</span></a>
+      </p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* Le sommaire. Pas dans global.css : il ne sert qu'ici, et une classe de plus
+     dans la feuille commune pour un seul usage est une dette, pas une économie. */
+  .sommaire {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 35px 0 10px;
+  }
+
+  .sommaire a {
+    border: 1px solid var(--brown);
+    font: 11px var(--mono);
+    padding: 7px 11px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .sommaire a:hover,
+  .sommaire a:focus-visible {
+    background: var(--brown);
+    color: var(--cream);
+  }
+</style>
